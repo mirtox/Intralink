@@ -1,0 +1,71 @@
+{# views/homework.html.twig #}
+{% extends "layout.html.twig" %}
+
+{% block title %}
+  <title>Hausaufgaben – Intralink Chat Olten</title>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+
+  {# Seitenüberschrift #}
+  <h2>Hausaufgaben</h2>
+  <p class="text-muted">Hier kannst Du Deine Hausaufgaben einsehen und verwalten.</p>
+
+  {# === FORMULAR: Neue Hausaufgabe erfassen === #}
+  <form id="homeworkForm"
+        action="{{ base_path }}/add_homework.php"
+        method="post"
+        class="row g-2 align-items-end mb-4">
+    {# Aufgabentext #}
+    <div class="col-md-6">
+      <label for="task" class="form-label">Aufgabe</label>
+      <input type="text"
+             id="task"
+             name="task"
+             class="form-control"
+             placeholder="Neue Aufgabe…"
+             required>
+    </div>
+    {# Fälligkeitsdatum #}
+    <div class="col-md-3">
+      <label for="due_date" class="form-label">Fällig am</label>
+      <input type="date"
+             id="due_date"
+             name="due_date"
+             class="form-control"
+             required>
+    </div>
+    {# Absenden-Knopf #}
+    <div class="col-md-3 text-md-end">
+      <button type="submit" class="btn btn-primary w-100">
+        <i class="bi bi-plus-lg"></i> Hinzufügen
+      </button>
+    </div>
+  </form>
+
+  {# === EXISTIERENDE EINTRÄGE (Beispielhaft mit Variable `homeworks`) === #}
+  <ul class="list-group">
+    {% for hw in homeworks %}
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        {{ hw.task }}
+        <span class="badge bg-primary rounded-pill">
+          Fällig: {{ hw.due_date|date("d.m.Y") }}
+        </span>
+      </li>
+    {% else %}
+      <li class="list-group-item text-center text-muted">
+        Keine Hausaufgaben vorhanden.
+      </li>
+    {% endfor %}
+  </ul>
+
+  {# === Zurück-Knopf unten rechts === #}
+  <div class="d-flex justify-content-end mt-4">
+    <a href="{{ base_path }}/index.php?page=home"
+       class="btn btn-danger">
+      <i class="bi bi-arrow-left"></i> Zurück
+    </a>
+  </div>
+</div>
+{% endblock %}

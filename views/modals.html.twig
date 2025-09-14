@@ -1,0 +1,91 @@
+{# ============================================== #}
+{# ✅ Login-Modal                                 #}
+{# ============================================== #}
+<div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+    
+      {# 📩 Formular sendet Daten an login.php (per POST) #}
+      <form id="loginForm" method="POST" action="{{ base_path ~ '/login.php' }}" autocomplete="off">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title" id="loginModalLabel">Anmelden</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Schliessen"></button>
+        </div>
+        
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="loginUsername" class="form-label">Benutzername</label>
+            <input type="text" class="form-control" id="loginUsername" name="username" required>
+          </div>
+          <div class="mb-3">
+            <label for="loginPassword" class="form-label">Passwort</label>
+            <input type="password" class="form-control" id="loginPassword" name="password" required>
+          </div>
+          <div class="mb-3">
+            <label for="loginMFA" class="form-label">MFA-Token (optional)</label>
+            <input type="text" class="form-control" id="loginMFA" name="mfa">
+          </div>
+
+          {# 🚨 Platz für JS-Fehlermeldungen #}
+          <div class="alert alert-danger d-none" id="loginError"></div>
+        </div>
+        
+        <div class="modal-footer">
+          <a href="#" class="me-auto text-decoration-none" data-bs-toggle="modal" data-bs-target="#registerModal" data-bs-dismiss="modal">Noch kein Konto?</a>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Schliessen</button>
+          <button type="submit" class="btn btn-primary">Anmelden</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{# ============================================== #}
+{# ✅ Registrierungs-Modal                        #}
+{# ============================================== #}
+<div class="modal fade" id="registerModal" tabindex="-1" aria-labelledby="registerModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+    
+      {# 📝 Registrierung wird per JS verarbeitet – kein action nötig #}
+      <form id="registerForm" autocomplete="off">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title" id="registerModalLabel">Registrieren</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Schliessen"></button>
+        </div>
+        
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="registerUsername" class="form-label">Benutzername</label>
+            <input type="text" class="form-control" id="registerUsername" name="username" required>
+          </div>
+          <div class="mb-3">
+            <label for="registerClass" class="form-label">Klasse / Schule</label>
+            <input type="text" class="form-control" id="registerClass" name="class" required>
+          </div>
+          <div class="mb-3">
+            <label for="registerEmail" class="form-label">E-Mail</label>
+            <input type="email" class="form-control" id="registerEmail" name="email" required>
+          </div>
+          <div class="mb-3">
+            <label for="registerPassword" class="form-label">Passwort</label>
+            <input type="password" class="form-control" id="registerPassword" name="password" required>
+          </div>
+          <div class="mb-3">
+            <label for="registerMFA" class="form-label">MFA-Token (optional)</label>
+            <input type="text" class="form-control" id="registerMFA" name="mfa">
+          </div>
+
+          {# 🚨 Platz für JS-Fehlermeldungen #}
+          <div class="alert alert-danger d-none" id="registerError"></div>
+        </div>
+        
+        <div class="modal-footer">
+          <a href="#" class="me-auto text-decoration-none" data-bs-toggle="modal" data-bs-target="#loginModal" data-bs-dismiss="modal">Bereits ein Konto?</a>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Schliessen</button>
+          <button type="submit" class="btn btn-success">Registrieren</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

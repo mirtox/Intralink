@@ -1,0 +1,175 @@
+<?php
+// public/index.php
+
+session_start();
+// nur lokal Fehleranzeigen einschalten
+if ( ($_SERVER['HTTP_HOST'] ?? '') === 'iso-chat.local' ) {
+    ini_set('display_errors', 1);
+    ini_set('display_startup_errors', 1);
+    error_reporting(E_ALL);
+}
+
+// === [1] Basis-Pfad automatisch ermitteln ========
+$scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
+$basePath   = rtrim(dirname($scriptName), '/\\');
+if ($basePath === '.' || $basePath === '') {
+    $basePath = '';
+}
+
+// === [2] Autoloader & DB ===============================
+require_once __DIR__ . '/../vendor/autoload.php';
+require_once __DIR__ . '/../src/config/db.php';
+
+// === [3] Twig initialisieren =============================
+use Twig\TwigFilter;  // ← ganz oben nach den require_once
+
+$loader = new \Twig\Loader\FilesystemLoader(__DIR__ . '/../views');
+$twig   = new \Twig\Environment($loader, [
+    'debug' => true,
+    'cache' => false,
+]);
+
+// **a) Global base_path registrieren**
+$twig->addGlobal('base_path', $basePath);
+
+// **b) Global current_page registrieren (für Back-Button-Logik)**
+$page = $_GET['page'] ?? 'home';
+$twig->addGlobal('current_page', $page);
+
+// **c) Linkify-Filter registrieren**
+$linkify = new TwigFilter('linkify', function(string $text) {
+    // HTML escapen
+    $escaped = htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
+    // URLs erkennen
+    $pattern = '#\bhttps?://[^\s<]+#i';
+    // ersetze sie durch anklickbare <a>…</a>
+    return preg_replace_callback($pattern, function($m) {
+        $url = $m[0];
+        // bei Bedarf hier Pornodomains blockieren…
+        return sprintf(
+            '<a href="%1$s" target="_blank" rel="noopener noreferrer">%1$s</a>',
+            $url
+        );
+    }, $escaped);
+}, ['is_safe' => ['html']]);
+
+$twig->addFilter($linkify);
+
+// === [4] User-Infos aus Session/Cookie =====================
+$username = $_SESSION['username'] ?? $_COOKIE['username'] ?? 'Gast';
+$userid   = $_SESSION['userid']   ?? $_COOKIE['userid']   ?? null;
+
+// === [5] DB-Verbindung aufbauen ============================
+$pdo = getDBConnection();
+
+// === [6] Benutzerdaten (falls eingeloggt) ===================
+function getUserData($userid, PDO $pdo): array {
+    if (!$userid) return [];
+    $stmt = $pdo->prepare("SELECT * FROM users WHERE ukey = ?");
+    $stmt->execute([$userid]);
+    return $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+}
+
+// === [7] Chat-Nachrichten laden =============================
+function getChatMessages(PDO $pdo): array {
+    $stmt = $pdo->query("
+        SELECT 
+            m.mekey      AS id,
+            m.userid,
+            u.username,
+            m.content,
+            m.media,
+            DATE_FORMAT(m.sendendate, '%d.%m.%Y') AS sendendate,
+            TIME_FORMAT(m.sendentime, '%H:%i:%s')   AS sendentime,
+            (SELECT COUNT(*) FROM message_like ml WHERE ml.messageid = m.mekey) AS like_count
+        FROM message m
+        JOIN users u ON m.userid = u.ukey
+        ORDER BY m.sendendate DESC, m.sendentime DESC
+    ");
+    $messages = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    // Fehlende Medien-Dateien herausfiltern
+    foreach ($messages as &$msg) {
+        if (!empty($msg['media'])) {
+            $file = __DIR__ . '/../public/' . $msg['media'];
+            if (!file_exists($file)) {
+                $msg['media'] = null;
+            }
+        }
+    }
+    unset($msg);
+    return $messages;
+}
+
+// === [8] Template-Daten zusammenstellen ===================
+$user_data  = $userid ? getUserData($userid, $pdo) : [];
+$messages   = getChatMessages($pdo);
+$page       = $_GET['page'] ?? 'home';
+$cookieOk   = ($_COOKIE['cookieConsent'] ?? '') === 'accepted';
+$showModal  = $cookieOk ? ($_GET['show_modal'] ?? '') : '';
+
+$templateVars = [
+    'username'        => $username,
+    'user_data'       => $user_data,
+    'messages'        => $messages,
+    'current_user_id' => $userid,
+    'announcements'   => [],          // falls Du Ankündigungen laden willst
+    'show_modal'      => $showModal,
+    // 'base_path' brauchen wir hier **nicht** mehr, weil wir es als Global registriert haben
+];
+
+// === [9] Routing (Page-Parameter) ===========================
+switch ($page) {
+    case 'home':
+        echo $twig->render('home.html.twig', $templateVars);
+        break;
+
+    case 'profile':
+        echo $twig->render('profile.html.twig', $templateVars);
+        break;
+
+    case 'registrieren':
+        echo $twig->render('regestrieren.html.twig', $templateVars);
+        break;
+
+    case 'settings':
+        echo $twig->render('settings.html.twig', $templateVars);
+        break;
+
+    // NEU: Stundenplan
+    case 'schedule':
+        echo $twig->render('schedule.html.twig', $templateVars);
+        break;
+
+    // NEU: Hausaufgaben
+    case 'homework':
+        echo $twig->render('homework.html.twig', $templateVars);
+        break;
+
+    // NEU: Weitere Optionen
+    case 'more_options':
+        echo $twig->render('more_options.html.twig', $templateVars);
+        break;
+
+    case 'login':
+        echo $twig->render('anmelden.html.twig', array_merge($templateVars, [
+            'error' => $_GET['error'] ?? ''
+        ]));
+        break;
+
+    case 'datenschutz':
+        echo $twig->render('datenschutz.html.twig', $templateVars);
+        break;
+
+    case 'logout':
+        session_destroy();
+        setcookie("userid",   "", time() - 3600, "/");
+        setcookie("username", "", time() - 3600, "/");
+        header("Location: {$basePath}/index.php?page=home&show_modal=login");
+        exit;
+
+    default:
+        // Unbekannte Seite → Home
+        echo $twig->render('home.html.twig', $templateVars);
+        break;
+}
+

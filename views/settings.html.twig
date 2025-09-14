@@ -1,0 +1,52 @@
+{# Basislayout einbinden (enthält HTML-Struktur, Header, Footer etc.) #}
+{% extends "layout.html.twig" %}
+
+{# Seitentitel definieren #}
+{% block title %}
+  <title>Einstellungen - Intralink Chat Olten</title>
+{% endblock %}
+
+{# Hauptinhalt #}
+{% block content %}
+<div class="container mt-5">
+    <h2 class="mb-4">Einstellungen</h2>
+
+    <form action="{{ base_path }}/update_settings.php" method="post" class="bg-light p-4 shadow-sm rounded">
+
+        {# Passwort ändern #}
+        <div class="mb-3">
+            <label for="new_password" class="form-label">Neues Passwort</label>
+            <input type="password" class="form-control" id="new_password" name="new_password" placeholder="Neues Passwort eingeben">
+        </div>
+
+        {# username ändern #}
+        <div class="mb-3">
+            <label for="new_username" class="form-label">Neuer Username</label>
+            <input type="text" class="form-control" id="new_username" name="new_username" placeholder="Neuer Username eingeben">
+        </div>
+
+        {# email ändern #}
+        <div class="mb-3">
+            <label for="new_email" class="form-label">Neue E-Mail</label>
+            <input type="text" class="form-control" id="new_email" name="new_email" placeholder="Neue E-Mail eingeben">
+        </div>
+
+        {# telefon ändern #}
+        <div class="mb-3">
+            <label for="new_telephone" class="form-label">Neue Telefonenummer</label>
+            <input type="text" class="form-control" id="new_telephone" name="new_telephone" placeholder="Neue Telefonnummer eingeben">
+        </div>
+        
+        {# Speichern #}
+        <button type="submit" class="btn btn-primary w-100">Einstellungen speichern</button>
+
+        {# Roter Zurück-Button unterhalb des Formulars #}
+        <div class="text-end mt-3">
+            <a href="{{ base_path }}/index.php?page=home"
+                class="btn btn-sm btn-danger">
+                <i class="bi bi-arrow-left"></i> Zurück
+            </a>
+      </div>
+    </form>
+</div>
+{% endblock %}

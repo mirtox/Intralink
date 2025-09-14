@@ -1,0 +1,69 @@
+{# Layout-Basis erweitern #}
+{% extends "layout.html.twig" %}
+
+{# Titel für den <title>-Tag #}
+{% block title %}
+  <title>Registrieren - Intralink Chat Olten</title>
+{% endblock %}
+
+{# Hauptinhalt #}
+{% block content %}
+<div class="container mt-5">
+    <h2 class="text-center mb-4">Registrieren</h2>
+
+    {# Erfolgsmeldung anzeigen, wenn in Session gesetzt #}
+    {% if session.success %}
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            {{ session.success }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {# Erfolgsmeldung aus Session entfernen #}
+        {% set _ = session.remove('success') %}
+    {% endif %}
+
+    {# Fehlermeldung anzeigen, wenn in Session gesetzt #}
+    {% if session.error %}
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            {{ session.error }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {# Fehlermeldung aus Session entfernen #}
+        {% set _ = session.remove('error') %}
+    {% endif %}
+
+    {# Registrierungsformular #}
+    <form action="{{ base_path ~ '/register.php' }}" method="POST" class="bg-light p-4 shadow-sm rounded">
+        <div class="mb-3">
+            <label for="registerUsername" class="form-label">Benutzername</label>
+            <input type="text" class="form-control" id="registerUsername" name="username" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="registerClass" class="form-label">Klasse / Schule</label>
+            <input type="text" class="form-control" id="registerClass" name="class" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="registerEmail" class="form-label">E-Mail</label>
+            <input type="email" class="form-control" id="registerEmail" name="email" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="registerPassword" class="form-label">Passwort</label>
+            <input type="password" class="form-control" id="registerPassword" name="password" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="registerMFA" class="form-label">MFA Token (optional)</label>
+            <input type="text" class="form-control" id="registerMFA" name="mfa">
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">Registrieren</button>
+    </form>
+    
+    <p class="text-center mt-3">
+        Bereits ein Konto? 
+        <a href="#" class="text-primary" data-bs-toggle="modal" data-bs-target="#loginModal">Hier anmelden</a>
+    </p>
+</div>
+{% endblock %}

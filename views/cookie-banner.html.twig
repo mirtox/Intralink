@@ -1,0 +1,28 @@
+{# Cookie-Banner Modal #}
+<div id="cookieBanner" class="modal fade" tabindex="-1" aria-labelledby="cookieBannerLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            {# Modal-Header mit Titel #}
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="cookieBannerLabel">Wir verwenden Cookies</h5>
+            </div>
+
+            {# Modal-Inhalt mit Link zur Datenschutzerklärung #}
+            <div class="modal-body">
+                <p>
+                    Wir verwenden Cookies, um dir das beste Erlebnis zu bieten.
+                    Weitere Informationen findest du in unserer 
+                    <a href="{{ base_path }}/index.php?page=datenschutz" class="text-primary" target="_blank">
+                        Datenschutzerklärung
+                    </a>.
+                </p>
+            </div>
+
+            {# Modal-Footer mit Button zum Akzeptieren #}
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" id="acceptCookies">Akzeptieren</button>
+            </div>
+        </div>
+    </div>
+</div>

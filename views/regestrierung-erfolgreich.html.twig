@@ -1,0 +1,33 @@
+{# Erbt von layout.html.twig (enthält HTML-Struktur, Header, Footer etc.) #}
+{% extends "layout.html.twig" %}
+
+{# Setzt den Seitentitel im <title>-Tag #}
+{% block title %}
+  <title>Registrierung erfolgreich - Intralink Chat Olten</title>
+{% endblock %}
+
+{# Hauptinhalt der Seite #}
+{% block content %}
+<div class="container mt-5">
+
+  <div class="card mx-auto shadow-sm" style="max-width: 400px;">
+    <div class="card-header bg-success text-white text-center">
+      <h4>Registrierung erfolgreich!</h4>
+    </div>
+
+    <div class="card-body text-center">
+      <p class="mb-4">
+        Dein Konto wurde erfolgreich erstellt.<br>
+        Du kannst dich jetzt anmelden.
+      </p>
+
+      {# Öffnet das Login-Modal – nur wenn Cookies akzeptiert wurden #}
+      <button type="button" class="btn btn-primary"
+              onclick="localStorage.setItem('cookieConsent', 'accepted'); window.location.href='{{ base_path ~ '/index.php?page=home&show_modal=login' }}';">
+        Jetzt anmelden
+      </button>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

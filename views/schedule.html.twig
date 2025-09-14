@@ -1,0 +1,212 @@
+{# templates/schedule.html.twig #}
+{% extends "layout.html.twig" %}
+
+{% block title %}
+  <title>Stundenplan – Intralink Chat Olten</title>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+
+  {# Kopfzeile: Verantwortlicher & Klasse/Semester #}
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <strong>Verantwortlicher Lernende: J. Schnider</strong>
+    <span>ISO 23A — Sommersemester 2025</span>
+  </div>
+
+  {# Tabelle #}
+  <div class="table-responsive">
+    <table class="table table-bordered table-striped text-center align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Zeit</th>
+          <th>Montag</th>
+          <th>Dienstag</th>
+          <th>Mittwoch</th>
+          <th>Donnerstag</th>
+          <th>Freitag</th>
+        </tr>
+      </thead>
+      <tbody>
+        {# 08:15–09:00 #}
+        <tr>
+          <td>08:15 – 09:00</td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td>
+            <strong>Modul 245 [12]</strong><br>
+            R. Gisler
+          </td>
+        </tr>
+
+        {# 09:00–09:45 #}
+        <tr>
+          <td>09:00 – 09:45</td>
+          <td></td>
+          <td>
+            <strong>Modul 324 [8]</strong><br>
+            R. Oklé
+          </td>
+          <td></td>
+          <td>
+            <strong>Modul 245 [12]</strong><br>
+            R. Gisler
+          </td>
+          <td>
+            <strong>Modul 245 [12]</strong><br>
+            R. Gisler
+          </td>
+        </tr>
+
+        {# 10:15–11:00 #}
+        <tr>
+          <td>10:15 – 11:00</td>
+          <td>
+            <strong>Modul 321 [10]</strong><br>
+            N. Rohr
+          </td>
+          <td>
+            <strong>Aufgabenstunde [10]</strong><br>
+            M. Andreoli, M. Lang, J. Schnider
+          </td>
+          <td>
+            <strong>Aufgabenstunde [11]</strong><br>
+            M. Andreoli, M. Lang, J. Schnider
+          </td>
+          <td>
+            <strong>Modul 245 [12]</strong><br>
+            R. Gisler
+          </td>
+          <td>
+            <strong>Aufgabenstunde [12]</strong><br>
+            M. Andreoli, M. Lang, J. Schnider
+          </td>
+        </tr>
+
+        {# 11:00–11:45 #}
+        <tr>
+          <td>11:00 – 11:45</td>
+          <td>
+            <strong>Modul 321 [10]</strong><br>
+            N. Rohr
+          </td>
+          <td>
+            <strong>Aufgabenstunde [10]</strong><br>
+            M. Andreoli, M. Lang, J. Schnider
+          </td>
+          <td>
+            <strong>Aufgabenstunde [11]</strong><br>
+            M. Andreoli, M. Lang, J. Schnider
+          </td>
+          <td>
+            <strong>Aufgabenstunde [12]</strong><br>
+            M. Andreoli, M. Lang, J. Schnider
+          </td>
+          <td>
+            <strong>Aufgabenstunde [12]</strong><br>
+            M. Andreoli, M. Lang, J. Schnider
+          </td>
+        </tr>
+
+        {# Mittag – freilassen oder weitere Reihen einfügen #}
+        <tr>
+          <td>12:00 – 12:45</td>
+          <td colspan="5" class="bg-light">&nbsp;</td>
+        </tr>
+
+        {# 13:15–14:00 #}
+        <tr>
+          <td>13:15 – 14:00</td>
+          <td>
+            <strong>Modul 323 [9]</strong><br>
+            R. Born
+          </td>
+          <td></td>
+          <td>
+            <strong>Mathematik 3.2 [9]</strong><br>
+            X. Kong
+          </td>
+          <td></td>
+          <td>
+            <strong>Praktikumsstelle [11]</strong><br>
+            M. Andreoli, M. Lang, J. Schnider
+          </td>
+        </tr>
+
+        {# 14:00–14:45 #}
+        <tr>
+          <td>14:00 – 14:45</td>
+          <td>
+            <strong>Modul 323 [9]</strong><br>
+            R. Born
+          </td>
+          <td></td>
+          <td>
+            <strong>Mathematik 3.2 [9]</strong><br>
+            X. Kong
+          </td>
+          <td></td>
+          <td>
+            <strong>Praktikumsstelle [11]</strong><br>
+            M. Andreoli, M. Lang, J. Schnider
+          </td>
+        </tr>
+
+        {# 15:15–16:00 #}
+        <tr>
+          <td>15:15 – 16:00</td>
+          <td>
+            <strong>Modul 450 [9]</strong><br>
+            R. Born
+          </td>
+          <td></td>
+          <td>
+            <strong>ABU: Gesellschaft [12]</strong><br>
+            C. Prinz
+          </td>
+          <td>
+            <strong>Prüfung [29]</strong><br>
+            C. Prinz
+          </td>
+          <td>
+            <strong>Modul 183 [10]</strong><br>
+            S. Jost
+          </td>
+        </tr>
+
+        {# 16:00–16:45 #}
+        <tr>
+          <td>16:00 – 16:45</td>
+          <td>
+            <strong>Modul 450 [9]</strong><br>
+            R. Born
+          </td>
+          <td></td>
+          <td>
+            <strong>ABU: Gesellschaft [12]</strong><br>
+            C. Prinz
+          </td>
+          <td>
+            <strong>Prüfung [29]</strong><br>
+            C. Prinz
+          </td>
+          <td>
+            <strong>Modul 183 [10]</strong><br>
+            S. Jost
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  {# Zurück-Button unten rechts #}
+  <div class="text-end mt-4">
+    <a href="{{ base_path }}/index.php?page=home"
+       class="btn btn-danger">
+      <i class="bi bi-arrow-left"></i> Zurück
+    </a>
+  </div>
+</div>
+{% endblock %}

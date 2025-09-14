@@ -1,0 +1,153 @@
+{# views/more_options.html.twig #}
+{% extends "layout.html.twig" %}
+
+{# === Seitentitel setzen === #}
+{% block title %}
+  <title>Weitere Optionen – Intralink Chat Olten</title>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+  {# Überschrift der Seite #}
+  <h2 class="mb-4">Weitere Optionen</h2>
+
+  {# Grid mit fünf Kachel-Cards für verschiedene Funktionen #}
+  <div class="row g-4">
+
+    {# 1) Dark Mode umschalten #}
+    <div class="col-md-6 col-lg-4">
+      <button id="toggleDarkMode"
+              class="card h-100 shadow-sm text-start p-3 w-100">
+        <div class="d-flex align-items-center">
+          <i class="bi bi-moon-fill fs-1 text-primary me-3"></i>
+          <div>
+            <h5 class="mb-1">Dark Mode</h5>
+            <p class="small text-muted mb-0">
+              Wechsle zwischen Hell- und Dunkelmodus.
+            </p>
+          </div>
+        </div>
+      </button>
+    </div>
+
+    {# 2) Push-Benachrichtigungen an/aus #}
+    <div class="col-md-6 col-lg-4">
+      <button id="togglePush"
+              class="card h-100 shadow-sm text-start p-3 w-100">
+        <div class="d-flex align-items-center">
+          <i class="bi bi-bell-fill fs-1 text-primary me-3"></i>
+          <div>
+            <h5 class="mb-1">Benachrichtigungen</h5>
+            <p class="small text-muted mb-0">
+              Push-Benachrichtigungen an- oder ausschalten.
+            </p>
+          </div>
+        </div>
+      </button>
+    </div>
+
+    {# 3) Blockierte Nutzer verwalten #}
+    <div class="col-md-6 col-lg-4">
+      <a href="{{ base_path }}/index.php?page=blocked_users"
+         class="card h-100 shadow-sm text-decoration-none text-start p-3">
+        <div class="d-flex align-items-center">
+          <i class="bi bi-person-x-fill fs-1 text-primary me-3"></i>
+          <div>
+            <h5 class="mb-1">Blockierte Nutzer</h5>
+            <p class="small text-muted mb-0">
+              Verwalte Deine Liste blockierter Benutzer.
+            </p>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    {# 4) Chat-Verlauf exportieren #}
+    <div class="col-md-6 col-lg-4">
+      <button id="exportChat"
+              class="card h-100 shadow-sm text-start p-3 w-100">
+        <div class="d-flex align-items-center">
+          <i class="bi bi-download fs-1 text-primary me-3"></i>
+          <div>
+            <h5 class="mb-1">Chat exportieren</h5>
+            <p class="small text-muted mb-0">
+              Exportiere Deinen Chatverlauf als PDF oder CSV.
+            </p>
+          </div>
+        </div>
+      </button>
+    </div>
+
+    {# 5) Support kontaktieren #}
+    <div class="col-md-6 col-lg-4">
+      <a href="{{ base_path }}/index.php?page=contact_support"
+         class="card h-100 shadow-sm text-decoration-none text-start p-3">
+        <div class="d-flex align-items-center">
+          <i class="bi bi-chat-dots-fill fs-1 text-primary me-3"></i>
+          <div>
+            <h5 class="mb-1">Support</h5>
+            <p class="small text-muted mb-0">
+              Schreibe unserem Support-Team bei Fragen.
+            </p>
+          </div>
+        </div>
+      </a>
+    </div>
+
+  </div>
+
+  {# Zurück-Button, führt zurück zum Home-Chat #}
+  <div class="text-end mt-4">
+    <a href="{{ base_path }}/index.php?page=home"
+       class="btn btn-danger">
+      <i class="bi bi-arrow-left"></i> Zurück
+    </a>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  // === Dark Mode umschalten ===
+  const btnDark = document.getElementById('toggleDarkMode');
+  btnDark.addEventListener('click', () => {
+    // Klasse toggeln
+    document.body.classList.toggle('dark-mode');
+    // Zustand persistent speichern
+    localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+  });
+  // Wenn vorher Dark Mode aktiv war, wiederherstellen
+  if (localStorage.getItem('darkMode') === 'true') {
+    document.body.classList.add('dark-mode');
+  }
+
+  // === Push-Benachrichtigungen ===
+  const btnPush = document.getElementById('togglePush');
+  btnPush.addEventListener('click', async () => {
+    if (!('Notification' in window)) {
+      alert('Dein Browser unterstützt keine Push-Benachrichtigungen.');
+      return;
+    }
+    // Berechtigung anfragen
+    const permission = await Notification.requestPermission();
+    alert('Benachrichtigungs-Erlaubnis: ' + permission);
+  });
+
+  // === Chat exportieren ===
+  const btnExport = document.getElementById('exportChat');
+  btnExport.addEventListener('click', () => {
+    // Anfrage an export_chat.php, erwartet PDF/CSV
+    fetch(`${window.basePath}/export_chat.php`)
+      .then(res => res.blob())
+      .then(blob => {
+        // Download starten
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'chat-export.pdf';
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+  });
+</script>
+{% endblock %}

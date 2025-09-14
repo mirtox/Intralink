@@ -1,0 +1,63 @@
+{# Layout-Grundgerüst einbinden (Header, Footer etc.) #}
+{% extends "layout.html.twig" %}
+
+{# Seitentitel setzen #}
+{% block title %}
+  <title>Anmelden - Intralink Chat Olten</title>
+{% endblock %}
+
+{# Seiteninhalt #}
+{% block content %}
+<div class="container mt-5">
+  <div class="card mx-auto shadow-sm" style="max-width: 420px;">
+
+    <div class="card-header bg-primary text-white text-center">
+      <h4>Login</h4>
+    </div>
+
+    <div class="card-body">
+
+      {# Fehlerausgabe bei fehlgeschlagener Anmeldung #}
+      {% if error %}
+        <div class="alert alert-danger text-center">
+          {% if error == "user_not_found" %}
+            Benutzername nicht gefunden!
+          {% elseif error == "wrong_password" %}
+            Falsches Passwort!
+          {% elseif error == "mfa" %}
+            Ungültiges MFA Token!
+          {% else %}
+            Unbekannter Fehler – bitte erneut versuchen.
+          {% endif %}
+        </div>
+      {% endif %}
+
+      {# Login-Formular #}
+      <form action="{{ base_path }}/login.php" method="POST" autocomplete="off">
+        <div class="mb-3">
+          <label for="username" class="form-label">Benutzername</label>
+          <input type="text" class="form-control" id="username" name="username" placeholder="z. B. max.muster" required>
+        </div>
+
+        <div class="mb-3">
+          <label for="password" class="form-label">Passwort</label>
+          <input type="password" class="form-control" id="password" name="password" placeholder="********" required>
+        </div>
+
+        <div class="mb-3">
+          <label for="mfa" class="form-label">MFA-Token (optional)</label>
+          <input type="text" class="form-control" id="mfa" name="mfa" placeholder="123456">
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">Anmelden</button>
+      </form>
+    </div>
+
+    <div class="card-footer text-center">
+      Noch kein Konto?
+      <a href="#" class="text-primary" data-bs-toggle="modal" data-bs-target="#registerModal">Jetzt registrieren</a>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

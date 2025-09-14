@@ -1,0 +1,55 @@
+{% extends "layout.html.twig" %}
+
+{% block title %}
+  <title>Mein Profil - Intralink Chat Olten</title>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <h2>Mein Profil</h2>
+  
+  <div class="row">
+    
+    <!-- Linke Spalte: Profilbild -->
+    <div class="col-md-4">
+      <img src="{{ user_data.profile_pic|default(base_path ~ '/img/default_profile.png') }}" class="img-thumbnail" alt="Profilbild">
+      <form action="{{ base_path ~ '/upload_profile_pic.php' }}" method="post" enctype="multipart/form-data" class="mt-2">
+        <div class="mb-3">
+          <input type="file" name="profile_pic" class="form-control">
+        </div>
+        <button type="submit" class="btn btn-primary">Profilbild ändern</button>
+      </form>
+    </div>
+
+    <!-- Rechte Spalte: Benutzerinformationen -->
+    <div class="col-md-8">
+      <table class="table">
+        <tr>
+          <th>Benutzername:</th>
+          <td>{{ user_data.username }}</td>
+        </tr>
+        <tr>
+          <th>E-Mail:</th>
+          <td>{{ user_data.email }}</td>
+        </tr>
+        <tr>
+          <th>Klasse / Schule:</th>
+          <td>{{ user_data.classid }}</td>
+        </tr>
+        <tr>
+          <th>Telefon:</th>
+          <td>{{ user_data.telephone }}</td>
+        </tr>
+      </table>
+
+      <a href="{{ base_path }}/index.php?page=settings" class="btn btn-secondary">Einstellungen bearbeiten</a>
+    </div>
+    <div class="text-end mt-3">
+      <a href="{{ base_path }}/index.php?page=home"
+         class="btn btn-sm btn-danger">
+        <i class="bi bi-arrow-left"></i> Zurück
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

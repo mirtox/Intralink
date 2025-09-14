@@ -1,0 +1,53 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: Intralink_Chat_mysql_db_test # Eindeutiger Name für MySQL-Container
+    environment:
+      
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: Intralink_Chat_Chat_Olten
+      MYSQL_USER: user
+      MYSQL_PASSWORD: secret
+    volumes:
+      - db_data:/var/lib/mysql # Persistente Speicherung der MySQL-Daten
+    networks:
+      - Intralink_Chat-network # Netzwerk für die Kommunikation der Dienste
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: Intralink_Chat_phpmyadmin_ui_test # Eindeutiger Name für phpMyAdmin
+    depends_on:
+      - mysql # Stellt sicher, dass MySQL vor phpMyAdmin startet
+    environment:
+      PMA_HOST: mysql
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: Intralink_Chat_Olten
+      MYSQL_USER: user
+      MYSQL_PASSWORD: secret
+      PMA_DISABLE_SSL: 1   # <-- WICHTIG für HTTP
+    ports:
+      - "8080:80" # Port-Mapping: Host-Port 8080 auf Container-Port 80
+    networks:
+      - Intralink_Chat-network
+
+  php:
+    build: . # Baut das Docker-Image basierend auf dem Dockerfile im aktuellen Verzeichnis
+    container_name: Intralink_Chat_php_app_test # Eindeutiger Name für den PHP/Apache-Container
+    volumes:
+      - ./:/var/www/html # Mappt den lokalen 'public'-Ordner als Web-Root im Container
+      #- ./public:/var/www/html
+      - ./vendor:/var/www/html/vendor
+      - ./000-default.conf:/etc/apache2/sites-available/000-default.conf # Mappt die Apache-Konfiguration
+    ports:
+      - "80:80" # Port-Mapping: Host-Port 80 auf Container-Port 80
+    depends_on:
+      - mysql # Stellt sicher, dass MySQL vor PHP startet
+    networks:
+      - Intralink_Chat-network
+
+volumes:
+  db_data: # Definiert das Volume für die MySQL-Datenpersistenz
+
+networks:
+  Intralink_Chat-network: # Definiert ein internes Netzwerk für die Dienste
+    driver: bridge

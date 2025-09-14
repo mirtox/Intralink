@@ -1,0 +1,123 @@
+{# home.html.twig #}
+{% extends "layout.html.twig" %}
+
+{% block title %}
+  <title>Intralink Chat Olten – Home</title>
+{% endblock %}
+
+{% block content %}
+<div class="main-content-wrapper">
+
+  {# linke Sidebar #}
+  <aside class="sidebar-left">
+    <div class="profile-card">
+      <img src="{{ user_data.profile_pic is defined and user_data.profile_pic ? user_data.profile_pic : base_path ~ '/img/default_profile.png' }}"
+           alt="Profilbild" class="profile-pic">
+      <h5>{{ username|default("Gast") }}</h5>
+    </div>
+    <nav class="menu">
+      <a href="{{ base_path }}/index.php?page=profile"      class="menu-item">Mein Profil</a>
+      <a href="{{ base_path }}/index.php?page=settings"     class="menu-item">Einstellungen</a>
+      <a href="{{ base_path }}/index.php?page=schedule"     class="menu-item">Stundenplan</a>
+      <a href="{{ base_path }}/index.php?page=homework"     class="menu-item">Hausaufgaben</a>
+      <a href="{{ base_path }}/index.php?page=more_options" class="menu-item">Weitere Optionen</a>
+    </nav>
+  </aside>
+
+  {# Chat-Bereich #}
+  <section class="chat-section">
+    <div class="chat-container">
+      <div class="chat-header"><h4>Chat</h4></div>
+      <div class="chat-messages" id="chatBox">
+        {% for message in messages %}
+          <div class="chat-message" data-message-id="{{ message.id }}">
+            <span class="chat-user">{{ message.username }}:</span>
+            <span class="chat-content">{{ message.content|linkify }}</span>
+
+            {% if message.media %}
+              <div class="chat-media-wrapper mt-2">
+                {% if message.media ends with '.mp4' or message.media ends with '.webm' %}
+                  <video controls src="{{ base_path }}/{{ message.media }}"
+                         class="chat-media" style="max-width:100%;border-radius:6px"></video>
+                {% else %}
+                  <img src="{{ base_path }}/{{ message.media }}"
+                       alt="Medieninhalt" class="chat-media"
+                       style="max-width:100%;border-radius:6px">
+                {% endif %}
+              </div>
+            {% endif %}
+
+            <small class="chat-timestamp">{{ message.sendendate }} {{ message.sendentime }}</small>
+
+            <button class="btn like-button mt-1" data-id="{{ message.id }}">
+              Nice <span class="like-emoji">❤️</span>
+              <span class="like-count">{{ message.like_count|default(0) }}</span>
+              <span class="like-feedback" style="display:none">+1</span>
+            </button>
+
+            {% if message.userid == current_user_id %}
+              <div class="message-actions d-flex gap-2 mt-2">
+                <button class="btn btn-sm btn-outline-secondary edit-button"
+                        data-id="{{ message.id }}">✏️ Edit</button>
+                <button class="btn btn-sm btn-outline-danger delete-button"
+                        data-id="{{ message.id }}">🗑️ Löschen</button>
+              </div>
+            {% endif %}
+          </div>
+        {% else %}
+          <p class="no-messages">Keine Nachrichten vorhanden.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    {# neuer Beitrag #}
+    {% if current_user_id %}
+      <button id="openPostPopup" class="btn btn-primary mt-3">Neuen Beitrag verfassen</button>
+      <div id="postPopup" class="popup-post" style="display:none;">
+        <div class="popup-header" id="popupHeader">
+          <strong>Neuer Beitrag</strong>
+          <button type="button" class="btn-close" id="closePostPopup" aria-label="Schliessen">×</button>
+        </div>
+        <form id="chatForm"
+              action="{{ base_path }}/send_message.php"
+              method="post"
+              enctype="multipart/form-data">
+          <input type="hidden" name="chatid" value="1">
+          <textarea name="message"
+                    placeholder="Deine Nachricht..."
+                    required
+                    class="form-control mt-2"></textarea>
+          <div class="media-upload mt-2">
+            <label for="postMedia" class="form-label">Bild oder Video anhängen:</label>
+            <input type="file" name="media" id="postMedia"
+                   accept=".jpg,.jpeg,.png,.gif,.mp4,.webm"
+                   class="form-control">
+            <img id="previewImage" alt="Vorschau"
+                 style="display:none;max-width:100%;margin-top:10px;border-radius:6px;">
+          </div>
+          <div class="post-actions mt-3 text-end">
+            <button type="submit" class="btn btn-success">Posten</button>
+          </div>
+        </form>
+      </div>
+    {% else %}
+      <p class="text-muted mt-3">Bitte <strong>einloggen</strong>, um einen Beitrag zu verfassen.</p>
+    {% endif %}
+  </section>
+
+  {# rechte Sidebar: Ankündigungen #}
+  <aside class="sidebar-right">
+    <div class="announcement-card">
+      <h5>Ankündigungen</h5>
+      {% for announcement in announcements %}
+        <div class="announcement-item">
+          <p>{{ announcement.content }}</p>
+        </div>
+      {% else %}
+        <p>Keine aktuellen Ankündigungen.</p>
+      {% endfor %}
+    </div>
+  </aside>
+
+</div>
+{% endblock %}

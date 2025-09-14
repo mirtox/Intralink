@@ -1,0 +1,86 @@
+{# Layout erweitern #}
+{% extends "layout.html.twig" %}
+
+{# Seitentitel #}
+{% block title %}
+  <title>Datenschutzerklärung – Intralink Chat Olten</title>
+{% endblock %}
+
+{# Hauptinhalt #}
+{% block content %}
+<div class="container py-4">
+
+  <h1 class="mb-3">Datenschutzerklärung für unseren Chat</h1>
+
+  <p class="lead">
+    Wir legen grossen Wert auf den Schutz deiner Daten und möchten dich über die Verarbeitung deiner personenbezogenen Daten in unserem Chat informieren.
+  </p>
+
+  <section class="mt-4">
+    <h2>1. Verantwortlicher</h2>
+    <p>
+      <strong>Blerim Bajrami</strong><br>
+      Zofingerstrasse 18R, 4665 Oftringen<br>
+      <a href="mailto:blerim.bajrami@gmx.ch">blerim.bajrami@gmx.ch</a><br>
+    </p>
+  </section>
+
+  <section class="mt-4">
+    <h2>2. Zweck der Datenverarbeitung</h2>
+    <ul>
+      <li>Ermöglichung der Kommunikation über den Chat</li>
+      <li>Bearbeitung deiner Anfragen oder Anliegen</li>
+      <li>Verbesserung des Services durch anonymisierte Analyse der Chat-Inhalte</li>
+    </ul>
+  </section>
+
+  <section class="mt-4">
+    <h2>3. Verarbeitete Daten</h2>
+    <ul>
+      <li>Nachrichten, die du im Chat eingibst</li>
+      <li>Technische Daten wie IP-Adresse, Browsertyp und Zugriffszeitpunkt</li>
+      <li>Freiwillig bereitgestellte persönliche Informationen</li>
+    </ul>
+  </section>
+
+  <section class="mt-4">
+    <h2>4. Rechtsgrundlage</h2>
+    <p>Die Verarbeitung deiner Daten erfolgt gemäß den geltenden Datenschutzgesetzen:</p>
+    <ul>
+      <li>DSGVO (EU), sofern anwendbar</li>
+      <li>Schweizer Datenschutzgesetz (DSG)</li>
+    </ul>
+    <p>Die Verarbeitung basiert auf:</p>
+    <ul>
+      <li>Deiner Einwilligung (Art. 6 Abs. 1 lit. a DSGVO / Art. 13 DSG)</li>
+      <li>Vertragserfüllung (Art. 6 Abs. 1 lit. b DSGVO)</li>
+      <li>Berechtigtem Interesse (Art. 6 Abs. 1 lit. f DSGVO)</li>
+    </ul>
+  </section>
+
+  <section class="mt-4">
+    <h2>5. Speicherung und Löschung</h2>
+    <p>Deine Daten werden für ein Jahr gespeichert und danach automatisch gelöscht.</p>
+  </section>
+
+  <section class="mt-4">
+    <h2>6. Weitergabe an Dritte</h2>
+    <ul>
+      <li>Nur bei gesetzlicher Verpflichtung</li>
+      <li>Mit deiner ausdrücklichen Einwilligung</li>
+      <li>Wenn es zur Bearbeitung deiner Anfrage erforderlich ist</li>
+    </ul>
+  </section>
+
+  <section class="mt-4">
+    <h2>7. Datensicherheit</h2>
+    <p>Wir setzen technische und organisatorische Sicherheitsmaßnahmen ein, um deine Daten zu schützen.</p>
+  </section>
+
+ <section class="mt-4 d-flex flex-column align-items-start">
+    <p>Vielen Dank für dein Vertrauen. Bei Fragen kannst du dich jederzeit bei uns melden.</p>
+    <br>
+  </section>
+
+</div>
+{% endblock %}
