@@ -140,6 +140,11 @@ switch ($page) {
         echo $twig->render('schedule.html.twig', $templateVars);
         break;
 
+     // NEU: Bewerbungen
+    case 'dashboard':
+        echo $twig->render('dashboard.html.twig', $templateVars);
+        break;
+
     // NEU: Hausaufgaben
     case 'homework':
         echo $twig->render('homework.html.twig', $templateVars);
