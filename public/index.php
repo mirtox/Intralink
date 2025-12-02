@@ -106,6 +106,7 @@ $messages   = getChatMessages($pdo);
 $page       = $_GET['page'] ?? 'home';
 $cookieOk   = ($_COOKIE['cookieConsent'] ?? '') === 'accepted';
 $showModal  = $cookieOk ? ($_GET['show_modal'] ?? '') : '';
+$internalBtn = $_GET['internal_btn'] ?? '';
 
 $templateVars = [
     'username'        => $username,
@@ -114,6 +115,7 @@ $templateVars = [
     'current_user_id' => $userid,
     'announcements'   => [],          // falls Du Ankündigungen laden willst
     'show_modal'      => $showModal,
+    'internal_btn'    => $internalBtn,
     // 'base_path' brauchen wir hier **nicht** mehr, weil wir es als Global registriert haben
 ];
 
@@ -138,6 +140,11 @@ switch ($page) {
     // NEU: Stundenplan
     case 'schedule':
         echo $twig->render('schedule.html.twig', $templateVars);
+        break;
+
+     // NEU: Bewerbungen
+    case 'dashboard':
+        echo $twig->render('dashboard.html.twig', $templateVars);
         break;
 
     // NEU: Hausaufgaben
@@ -166,7 +173,11 @@ switch ($page) {
         setcookie("username", "", time() - 3600, "/");
         header("Location: {$basePath}/index.php?page=home&show_modal=login");
         exit;
-
+       
+    case 'bewerbungen':
+        echo $twig->render('bewerbungen.html.twig', $templateVars);
+        break;
+        
     default:
         // Unbekannte Seite → Home
         echo $twig->render('home.html.twig', $templateVars);

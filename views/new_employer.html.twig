@@ -1,0 +1,47 @@
+{# Seitentitel setzen #}
+{% block title %}
+  <title>Arbeitgeber – Intralink Chat Olten</title>
+{% endblock %}
+
+{# Seiteninhalt #}
+{% block content %}
+
+<form method="get" action="#">
+  <input type="hidden" name="page" value="bewerbungen">
+ <!-- <div class="application-header">
+    <a href="{{ base_path }}/index.php?page=bewerbungen&internal_btn=btn_new_employer" class="menu-item">Neuer Arbeitgeber</a>
+    <a href="{{ base_path }}/index.php?page=bewerbungen&internal_btn=btn_arbeitgeber" class="menu-item">TODO a tag</a>
+  </div>-->
+  <div class="application-messages">
+    <h4>Neuer Arbeitgeber hinzufügen:</h4>
+    <div class="employer-form">
+      <label for="firma">Firmenname:</label>
+      <input type="text" id="firma" name="firma" required>  
+      <label for="adresse">Adresse:</label>
+      <input type="text" id="adresse" name="adresse" required>
+      <label for="plz">PLZ:</label>
+      <input type="text" id="plz" name="plz" required>  
+      <label for="ort">Ort:</label>
+      <input type="text" id="ort" name="ort" required>
+      <label for="emailallg">E-Mail (Allgemein):</label>
+      <input type="email" id="emailallg" name="emailallg">
+      <label for="emailhr">E-Mail HR:</label>
+      <input type="email" id="emailhr" name="emailhr"> 
+      <label for="emaillit">E-Mail Leiter IT:</label>
+      <input type="email" id="emaillit" name="emaillit">         
+      <label for="telefon">Telefon:</label>
+      <input type="text" id="telefon" name="telefon">
+      <label for="website">Website:</label>
+      <input type="text" id="website" name="website">
+      <label for="sichtbarkeit">Sichtbarkeit:</label>
+      <select id="sichtbarkeit" name="sichtbarkeit" required>
+        <option value="" disabled selected>Sichtbarkeit wählen</option>
+        <option value="öffentlich">Öffentlich</option>
+        <option value="privat">Privat</option>
+      </select>
+      <button type="submit" name="internal_btn" value="btn_add_employer">Arbeitgeber hinzufügen</button>
+    </div>
+  </div>
+</form>
+
+{% endblock %}

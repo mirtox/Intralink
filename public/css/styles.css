@@ -437,4 +437,61 @@ main,
   border-radius: 4px;
 }
 
-  
+/* Angehängt Bewerbungsseite */
+.application-section {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 100%;
+  width: 40vw;  
+  gap: 15px;         
+}
+.application-container {
+  background: var(--white);
+  border-radius: 8px;
+  box-shadow: 0 2px 5px var(--shadow);
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;      /* für flex-Kinder mit Scroll */
+  overflow: hidden;  
+  width: 100%;
+}
+.application-messages {
+  flex: 1;                 
+  overflow-y: auto;        
+  padding: 10px;          
+}
+.application-header {
+  padding: 10px;
+  background: #f8f8f8;
+  border-bottom: 1px solid #ddd;
+}
+.application-header_2 {
+  padding: 5px;
+  padding-left: 10px;
+  font-size: 0.9rem;
+  background: #f8f8f8;
+  border-bottom: 1px solid #ddd;
+}
+.application-messages ul {
+  list-style-type: none;
+  padding: 0;
+}
+.application-messages li {
+  padding: 10px;
+}
+.application-messages li a {
+  text-decoration: none;
+  color: var(--blue);
+}
+.application-messages li:hover {
+  background-color: #f9f9f9;
+  border: 1px solid #eee;
+  border-radius: 15px;
+}
+.employer-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
