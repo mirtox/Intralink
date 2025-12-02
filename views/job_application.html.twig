@@ -1,0 +1,34 @@
+{# Seitentitel setzen #}
+{% block title %}
+  <title>Meine Bewerbungen – Intralink Chat Olten</title>
+{% endblock %}
+
+{# Seiteninhalt #}
+{% block content %}
+
+
+  {# Testdaten im Hauptbereich #}
+  {% set bewerbungen = [
+    {'description': 'Praktikant Applikationsentwicklung', 'date': '11.11.2025', 'employer': 'Testfirma AG'  },
+    {'description': 'Praktikant Plattformentwicklung', 'date': '06.06.2025', 'employer': 'Muster GmbH'  },
+    {'description': 'Praktikant ICT', 'date': '09.09.2025', 'employer': 'Beispiel AG'  }
+  ] %}
+
+
+<form method="get" action="?page=bewerbungen">
+ <!-- <div class="application-header_2">
+    <a href="{{ base_path }}/index.php?page=bewerbungen&internal_btn=btn_new_employer" class="menu-item">Neuer Arbeitgeber</a>
+    <a href="{{ base_path }}/index.php?page=bewerbungen&internal_btn=btn_arbeitgeber" class="menu-item">TODO a tag</a>
+  </div> -->
+  <div class="application-messages">
+        <p>Folgende Bewerbungen sind offen:</p>
+        <ul>
+          {% for bewerbung in bewerbungen %}
+              <li>{{ bewerbung.description }} {{ bewerbung.date }}, {{ bewerbung.employer }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+   
+</form>
+
+{% endblock %}
