@@ -1,0 +1,71 @@
+{# dashboard.html.twig #}
+{% extends "layout.html.twig" %}
+
+{% block title %}
+  <title>Intralink Bewerbungen Olten � Home</title>
+{% endblock %}
+
+{% block content %}
+<div class="main-content-wrapper">
+
+    {# linke Sidebar #}
+  <aside class="sidebar-left">
+    <div class="profile-card">
+      <img src="{{ user_data.profile_pic is defined and user_data.profile_pic ? user_data.profile_pic : base_path ~ '/img/default_profile.png' }}"
+           alt="Profilbild" class="profile-pic">
+      <h5>{{ username|default("Gast") }}</h5>
+    </div>
+    <nav class="menu">
+      <a href="{{ base_path }}/index.php?page=profile"      class="menu-item">Mein Profil</a>
+      <a href="{{ base_path }}/index.php?page=settings"     class="menu-item">Einstellungen</a>
+      <a href="{{ base_path }}/index.php?page=schedule"     class="menu-item">Stundenplan</a>
+      <a href="{{ base_path }}/index.php?page=homework"     class="menu-item">Hausaufgaben</a>
+      <a href="{{ base_path }}/index.php?page=more_options" class="menu-item">Weitere Optionen</a>
+    </nav>
+  </aside>
+
+  <div style="display:block;">
+      {# Bewerbungen-Bereich #}
+  <section class="chat-section">
+    <div class="chat-container" style="display:flex; width:200%;">
+      <div class="chat-header"><h4>Meine Bewerbungen</h4></div>
+        <div class="container">
+            <h3>Musterbewerbung</h3>
+            <div class="row">
+                <div class="col">
+                    <p>Stellenbezeichnung:</p>
+                </div>
+                <div class="col">
+                    <p>Datum:</p>
+                </div>
+                <div class="col">
+                    <p>User:</p>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col">
+                    <p>Praktikant</p>
+                </div>
+                <div class="col">
+                    <p>11.11.2025</p>
+                </div>
+                <div class="col">
+                    <p>Tobias Solinger</p>
+                </div>
+            </div>
+        </div>
+        <button id="" class="btn btn-primary mt-3">Neue Bewerbung eintragen</button>
+        </div>
+   </section>
+
+    {# Arbeitgeber-Bereich #}
+  <section class="chat-section" style="margin-top:30px">
+    <div class="chat-container" style="display:flex; width:200%;">
+      <div class="chat-header"><h4>Arbeitgeber</h4></div>
+        <p>Musterarbeitgeber 1</p>
+        <button id="" class="btn btn-primary mt-3">Neuen Arbeitgeber erfassen</button>
+        </div>
+   </section>
+  </div>
+</div>
+{% endblock %}
