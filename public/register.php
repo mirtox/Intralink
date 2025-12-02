@@ -19,10 +19,12 @@ $username = trim($_POST["username"] ?? '');
 $password = $_POST["password"] ?? '';
 $email    = trim($_POST["email"] ?? '');
 $class    = trim($_POST["class"] ?? '');
+$region   = trim($_POST["region"] ?? '');
+$adress   = trim($_POST["adress"] ?? '');
 $mfa      = trim($_POST["mfa"] ?? ''); // optional
 
 // Eingabevalidierung
-if (empty($username) || empty($password) || empty($email) || empty($class)) {
+if (empty($username) || empty($password) || empty($email) || empty($class) || empty($region) || empty($adress)) {
     echo json_encode([
         "success" => false,
         "error" => "Bitte fülle alle Pflichtfelder aus."
