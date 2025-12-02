@@ -1,0 +1,27 @@
+{# Seitentitel setzen #}
+{% block title %}
+  <title>Jobportal – Intralink Chat Olten</title>
+{% endblock %}
+
+{# Seiteninhalt #}
+{% block content %}
+
+<form method="get" action="#">
+  <input type="hidden" name="page" value="bewerbungen">
+ <!-- <div class="application-header">
+    <a href="{{ base_path }}/index.php?page=bewerbungen&internal_btn=btn_new_employer" class="menu-item">Neuer Arbeitgeber</a>
+    <a href="{{ base_path }}/index.php?page=bewerbungen&internal_btn=btn_arbeitgeber" class="menu-item">TODO a tag</a>
+  </div>-->
+  <div class="application-messages">
+    <h4>Neues Jobportal hinzufügen:</h4>
+    <div class="employer-form">
+      <label for="name">Name:</label>
+      <input type="text" id="name" name="name" required>  
+      <label for="website">Website:</label>
+      <input type="text" id="website" name="website" required>
+      <button type="submit" name="internal_btn" value="btn_add_jobportal">Jobportal hinzufügen</button>
+    </div>
+  </div>
+</form>
+
+{% endblock %}
