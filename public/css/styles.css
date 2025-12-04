@@ -481,9 +481,9 @@ main,
 .application-messages li {
   padding: 10px;
 }
-.application-messages li a {
+.application-messages a {
   text-decoration: none;
-  color: var(--blue);
+  color: black;
 }
 .application-messages li:hover {
   background-color: #f9f9f9;
@@ -493,5 +493,10 @@ main,
 .employer-form {
   display: flex;
   flex-direction: column;
+  gap: 10px;
+}
+.employer-form_details {
+  display: grid;
+  grid-template-columns: 130px 10px 1fr;
   gap: 10px;
 }
