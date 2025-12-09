@@ -6,7 +6,7 @@ require_once __DIR__ . '/../src/config/db.php';
 require_once __DIR__ . '/../vendor/autoload.php';
 
 // === Basis-Pfad definieren (lokal vs. live)
-$basePath = '/Iso-Chat/public';
+$basePath = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/');
 if ($_SERVER['HTTP_HOST'] === 'g1.cfserver.ch') {
     $basePath = '';
 }
