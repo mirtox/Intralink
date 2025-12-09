@@ -6,30 +6,21 @@
 {# Seiteninhalt #}
 {% block content %}
 
-
-  {# Testdaten im Hauptbereich #}
-  {% set firmen = [
-    {'firma': 'Testfirma AG', 'adresse': 'geisshubel 1', 'plz': '5000', 'ort': 'Aarau', 'email': 'info@testfirma.ch', 'telefon': '062 123 45 67', 'website': 'www.testfirma.ch'  },
-    {'firma': 'Muster GmbH', 'adresse': 'hauptstrasse 5', 'plz': '8000', 'ort': 'Zürich', 'email': 'info@mustergmbh.ch', 'telefon': '044 765 43 21', 'website': 'www.mustergmbh.ch'  },
-    {'firma': 'Beispiel AG', 'adresse': 'bahnhofstrasse 10', 'plz': '3000', 'ort': 'Bern', 'email': 'info@beispiel.ch', 'telefon': '031 987 65 43', 'website': 'www.beispiel.ch'  }
-  ] %}
-
-
-<form method="get" action="?page=bewerbungen">
- <!-- <div class="application-header_2">
-    <a href="{{ base_path }}/index.php?page=bewerbungen&internal_btn=btn_new_employer" class="menu-item">Neuer Arbeitgeber</a>
-    <a href="{{ base_path }}/index.php?page=bewerbungen&internal_btn=btn_arbeitgeber" class="menu-item">TODO a tag</a>
-  </div> -->
-  <div class="application-messages">
-        <p>Folgende Arbeitgeber sind schon im System:</p>
-        <ul>
-          {% for firma in firmen %}
-              <li>{{ firma.firma }} {{ firma.ort }}, {{ firma.website }}</li>
-          {% endfor %}
-        </ul>
-      </div>
-   
-</form>
+<div class="application-messages">
+    <h4>Arbeitgeber name</h4>
+    <div class="employer-form_details">
+      <label for="branche">Branche</label>:<label id="branche">Branche</label>
+      <label for="address">Adresse</label>:<label id="address">Adresse</label>
+      <label for="plz">PLZ</label>:<label id="plz">plz</label>
+      <label for="ort">Ort</label>:<label id="ort">ort</label>
+      <label for="emailallg">E-Mail Allg.</label>:<label id="emailallg"><a href="mailto:{{ emailallg }}">Email senden</a></label>
+      <label for="emailhr">E-Mail HR.</label>:<label id="emailhr"><a href="mailto:{{ emailhr }}">Email senden</a></label>
+      <label for="emailleiter">E-Mail Leiter IT</label>:<label id="emailleiter"><a href="mailto:{{ emailleiter }}">Email senden</a></label>
+      <label for="website">Webseite</label>:<label id="website"><a href="https://www.enrico-s.ch" target="_blank">Webseite besuchen</a></label>
+    </div>
+    <br>
+    <button type="submit" name="internal_btn" value="btn_add_jobportal">Bewerbung gesendet</button>
+  </div>
 
 {% endblock %}
 

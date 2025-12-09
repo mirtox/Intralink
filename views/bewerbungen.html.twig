@@ -24,7 +24,9 @@
      
         {% if internal_btn == 'btn_jobportale' %}
           {% include 'jobportale.html.twig' %}
-        {% elseif internal_btn == 'btn_arbeitgeber' %}
+        {% elseif internal_btn == 'btn_arbeitgeber_ubersicht' %}
+          {% include 'arbeitgeber_ubersicht.html.twig' %}
+        {% elseif internal_btn == 'btn_employer' %}
           {% include 'arbeitgeber.html.twig' %}
         {% elseif internal_btn == 'btn_job_application' %}
           {% include 'job_application.html.twig' %}

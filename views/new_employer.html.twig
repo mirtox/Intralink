@@ -6,6 +6,9 @@
 {# Seiteninhalt #}
 {% block content %}
 
+{# Testdaten im Hauptbereich #}
+{% set branchen = ["Medizin", "Lebensmittel", "Maschinenbau", "Logistik"] %}
+
 <form method="get" action="#">
   <input type="hidden" name="page" value="bewerbungen">
  <!-- <div class="application-header">
@@ -17,6 +20,15 @@
     <div class="employer-form">
       <label for="firma">Firmenname:</label>
       <input type="text" id="firma" name="firma" required>  
+      <label for="branche">Branche:</label>
+      <select id="branche" name="branche" required>
+        <option value="" disabled selected>Branche wählen</option>
+        {% set id = 0 %}
+        {% for branche in branchen %}
+          <option value="test{{id}}">{{branche}}</option>
+          {% set id = id + 1 %}
+        {% endfor %}
+      </select> 
       <label for="adresse">Adresse:</label>
       <input type="text" id="adresse" name="adresse" required>
       <label for="plz">PLZ:</label>
