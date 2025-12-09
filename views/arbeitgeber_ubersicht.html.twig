@@ -7,12 +7,12 @@
 {% block content %}
 
 
-  {# Testdaten im Hauptbereich #}
+  {# Testdaten im Hauptbereich }
   {% set firmen = [
     {'firma': 'Testfirma AG', 'adresse': 'geisshubel 1', 'plz': '5000', 'ort': 'Aarau', 'email': 'info@testfirma.ch', 'telefon': '062 123 45 67', 'website': 'www.testfirma.ch'  },
     {'firma': 'Muster GmbH', 'adresse': 'hauptstrasse 5', 'plz': '8000', 'ort': 'Zürich', 'email': 'info@mustergmbh.ch', 'telefon': '044 765 43 21', 'website': 'www.mustergmbh.ch'  },
     {'firma': 'Beispiel AG', 'adresse': 'bahnhofstrasse 10', 'plz': '3000', 'ort': 'Bern', 'email': 'info@beispiel.ch', 'telefon': '031 987 65 43', 'website': 'www.beispiel.ch'  }
-  ] %}
+  ] #}
 
 
 <form method="get" action="?page=bewerbungen">
@@ -23,10 +23,8 @@
   <div class="application-messages">
         <p>Folgende Arbeitgeber sind schon im System:</p>
         <ul>
-          {% set id = 0 %}
-          {% for firma in firmen %}
-              <a href="{{ base_path }}/index.php?page=bewerbungen&internal_btn=btn_employer&id={{ id }}"><li>{{id}} {{ firma.firma }} {{ firma.ort }}, {{ firma.website }}</li></a>
-              {% set id = id + 1 %}
+          {% for firma in Employers %}
+              <a href="{{ base_path }}/index.php?page=bewerbungen&internal_btn=btn_employer&id={{ firma.id }}"><li>{{firma.id}} {{ firma.Firmennamen }} {{ firma.ort }}, {{ firma.WebURL }}</li></a>
           {% endfor %}
         </ul>
       </div>
