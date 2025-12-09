@@ -22,6 +22,10 @@ $newPassword  = trim($_POST['new_password'] ?? "");
 $newUsername  = trim($_POST['new_username'] ?? "");
 $newEmail     = trim($_POST['new_email'] ?? "");
 $newTelephone = trim($_POST['new_telephone'] ?? "");
+$newStudy = trim($_POST['new_study'] ?? "");
+$newRegion = trim($_POST['new_region'] ?? "");
+$newAdress = trim($_POST['new_adress'] ?? "");
+$newPlang = trim($_POST['new_plang'] ?? "");
 
 // Fetch the user from the database
 $stmt = $pdo->prepare("SELECT * FROM users WHERE ukey = ?"); // Replace 'id' with the correct column name, e.g., 'ukey'
@@ -53,6 +57,26 @@ if (!empty($newEmail)) {
 if (!empty($newTelephone)) {
     $updateFields[] = "telephone = ?";
     $params[] = $newTelephone;
+}
+
+if (!empty($newStudy)) {
+    $updateFields[] = "Studiengang = ?";
+    $params[] = $newStudy;
+}
+
+if (!empty($newRegion)) {
+    $updateFields[] = "Region = ?";
+    $params[] = $newRegion;
+}
+
+if (!empty($newAdress)) {
+    $updateFields[] = "Adresse = ?";
+    $params[] = $newAdress;
+}
+
+if (!empty($newPlang)) {
+    $updateFields[] = "Programmiersprache = ?";
+    $params[] = $newPlang;
 }
 
 if (!empty($updateFields)) {

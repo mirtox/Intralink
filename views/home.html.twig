@@ -41,7 +41,6 @@
               <span class="like-count">{{ message.like_count|default(0) }}</span>
               <span class="like-feedback" style="display:none">+1</span>
             </button>
-
             {% if message.userid == current_user_id %}
               <div class="message-actions d-flex gap-2 mt-2">
                 <button class="btn btn-sm btn-outline-secondary edit-button"
