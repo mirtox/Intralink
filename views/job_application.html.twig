@@ -1,34 +1,69 @@
 {# Seitentitel setzen #}
 {% block title %}
-  <title>Meine Bewerbungen – Intralink Chat Olten</title>
+	<title>Meine Bewerbungen – Intralink Chat Olten</title>
 {% endblock %}
 
 {# Seiteninhalt #}
 {% block content %}
 
+{% set jobs = user_jobs is iterable and user_jobs[0] is defined 
+    ? user_jobs 
+    : [ user_jobs ] 
+%}
 
-  {# Testdaten im Hauptbereich #}
-  {% set bewerbungen = [
-    {'description': 'Praktikant Applikationsentwicklung', 'date': '11.11.2025', 'employer': 'Testfirma AG'  },
-    {'description': 'Praktikant Plattformentwicklung', 'date': '06.06.2025', 'employer': 'Muster GmbH'  },
-    {'description': 'Praktikant ICT', 'date': '09.09.2025', 'employer': 'Beispiel AG'  }
-  ] %}
-
-
-<form method="get" action="?page=bewerbungen">
- <!-- <div class="application-header_2">
-    <a href="{{ base_path }}/index.php?page=bewerbungen&internal_btn=btn_new_employer" class="menu-item">Neuer Arbeitgeber</a>
-    <a href="{{ base_path }}/index.php?page=bewerbungen&internal_btn=btn_arbeitgeber" class="menu-item">TODO a tag</a>
-  </div> -->
-  <div class="application-messages">
-        <p>Folgende Bewerbungen sind offen:</p>
-        <ul>
-          {% for bewerbung in bewerbungen %}
-              <li>{{ bewerbung.description }} {{ bewerbung.date }}, {{ bewerbung.employer }}</li>
-          {% endfor %}
-        </ul>
-      </div>
-   
-</form>
+	<form method="get" action="?page=bewerbungen">
+		<div class="application-messages">
+			<!-- Für verschiedene Darstellungen gemäss User-Rechte-->
+			{% if user_rights["APP"] %}
+				<div class="container">
+					<p>Folgende Bewerbungen sind offen:</p>
+					<div class="row">
+						<div class="col">
+							<p>Stellenbezeichnung:</p>
+						</div>
+						<div class="col">
+							<p>Datum:</p>
+						</div>
+						<div class="col">
+							<p>Arbeitgeber:</p>
+						</div>
+					</div>
+					{% for bewerbung in jobs %}
+						<div class="row">
+							<div class="col">{{ bewerbung.Angenommen }}</div>
+							<div class="col">{{ bewerbung.Abgelehnt }}</div>
+							<div class="col">{{ bewerbung.Bewerbungen }}</div>
+						</div>
+					{% endfor %}
+				</div>
+				{% elseif user_rights["Alle"] %}
+				<div class="container">
+					<p>Folgende Bewerbungen sind offen:</p>
+					<div class="row">
+						<div class="col">
+							<p>Stellenbezeichnung:</p>
+						</div>
+						<div class="col">
+							<p>Datum:</p>
+						</div>
+						<div class="col">
+							<p>Arbeitgeber:</p>
+						</div>
+					</div>
+					{% for bewerbung in bewerbungen %}
+						<div class="row">
+							<div class="col">{{ bewerbung.description }}</div>
+							<div class="col">{{ bewerbung.date }}</div>
+							<div class="col">{{ bewerbung.employer }}</div>
+						</div>
+					{% endfor %}
+				</div>
+				{% else %}
+				<div class="container">
+					<p>Keine Bewerbungen sind offen</p>
+				</div>
+				{% endif %}
+		</div>
+	</form>
 
 {% endblock %}

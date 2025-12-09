@@ -29,6 +29,8 @@ $twig   = new \Twig\Environment($loader, [
     'cache' => false,
 ]);
 
+$twig->addExtension(new \Twig\Extension\DebugExtension());
+
 // **a) Global base_path registrieren**
 $twig->addGlobal('base_path', $basePath);
 
@@ -100,8 +102,26 @@ function getChatMessages(PDO $pdo): array {
     return $messages;
 }
 
-// === [8] Template-Daten zusammenstellen ===================
+// === [8] Userrechte laden =============================
+function getUserRights($userid, PDO $pdo): array {
+    if (!$userid) return [];
+    $stmt = $pdo->prepare("SELECT * FROM `Visibility(SG)` WHERE id = ?");
+    $stmt->execute([$userid]);
+    return $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+}
+
+// === [9] Bewerbungen laden =============================
+function getUserApplications($userid, PDO $pdo): array {
+    if (!$userid) return [];
+    $stmt = $pdo->prepare("SELECT * FROM Praktika WHERE id = ?");
+    $stmt->execute([$userid]);
+    return $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+}
+
+// === [10] Template-Daten zusammenstellen ===================
 $user_data  = $userid ? getUserData($userid, $pdo) : [];
+$user_visibility = $userid ? getUserRights($userid, $pdo) : [];
+$user_applications = $userid ? getUserApplications($userid, $pdo) : [];
 $messages   = getChatMessages($pdo);
 $page       = $_GET['page'] ?? 'home';
 $cookieOk   = ($_COOKIE['cookieConsent'] ?? '') === 'accepted';
@@ -111,6 +131,8 @@ $internalBtn = $_GET['internal_btn'] ?? '';
 $templateVars = [
     'username'        => $username,
     'user_data'       => $user_data,
+    'user_rights'     => $user_visibility,
+    'user_jobs'       => $user_applications,
     'messages'        => $messages,
     'current_user_id' => $userid,
     'announcements'   => [],          // falls Du Ankündigungen laden willst
@@ -119,7 +141,7 @@ $templateVars = [
     // 'base_path' brauchen wir hier **nicht** mehr, weil wir es als Global registriert haben
 ];
 
-// === [9] Routing (Page-Parameter) ===========================
+// === [11] Routing (Page-Parameter) ===========================
 switch ($page) {
     case 'home':
         echo $twig->render('home.html.twig', $templateVars);
