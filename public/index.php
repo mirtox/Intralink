@@ -105,7 +105,14 @@ function getChatMessages(PDO $pdo): array {
 // === [8] Userrechte laden =============================
 function getUserRights($userid, PDO $pdo): array {
     if (!$userid) return [];
-    $stmt = $pdo->prepare("SELECT * FROM `Visibility(SG)` WHERE id = ?");
+    $stmt = $pdo->prepare("
+        SELECT 
+            sg.*, 
+            ag.*
+        FROM RechtSG AS sg
+        JOIN RechtAllgemein AS ag ON ag.id = sg.id
+        WHERE sg.id = ?
+    ");
     $stmt->execute([$userid]);
     return $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
 }

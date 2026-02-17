@@ -10,51 +10,104 @@
     ? user_jobs 
     : [ user_jobs ] 
 %}
-
+<!-- <pre>
+{{dump(user_rights)}}
+</pre> -->
 	<form method="get" action="?page=bewerbungen">
 		<div class="application-messages">
 			<!-- Für verschiedene Darstellungen gemäss User-Rechte-->
-			{% if user_rights["APP"] %}
+			{% if user_rights.Recht == 'APP' %}
+<div class="container">
+    <p>Bewerbungen von {{ username }}</p>
+
+    <table class="table table-striped table-hover" id="bewerbungenTable">
+        <thead>
+            <tr>
+                <th onclick="sortTable(0)">Angenommen ⬍</th>
+                <th onclick="sortTable(1)">Abgelehnt ⬍</th>
+                <th onclick="sortTable(2)">Bewerbungen ⬍</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for bewerbungen in jobs %}
+                <tr>
+                    <td>
+                        {% if bewerbungen.Angenommen %}
+                            Angenommen
+						{% else %}
+							--
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if bewerbungen.Abgelehnt %}
+                            Abgelehnt
+						{% else %}
+							--
+                        {% endif %}
+                    </td>
+                    <td>{{ bewerbungen.Bewerbungen }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+				{% elseif user_rights.Recht == 'PLT' %}
+								<div class="container">
+					<p>Folgende Bewerbungen sind offen:</p>
+					<div class="row">
+						<div class="col">
+							<p>Angenommene:</p>
+						</div>
+						<div class="col">
+							<p>Abgelehnte:</p>
+						</div>
+						<div class="col">
+							<p>Bewerbungen:</p>
+						</div>
+					</div>
+					{% for bewerbungen in jobs %}
+						<div class="row">
+							{% if bewerbungen.Angenommen %}
+							<div class="col">Angenommen</div>
+							{% else %}
+							<div class="col"></div>
+							{% endif %}
+							{% if bewerbungen.Abgelehnt %}
+							<div class="col">Abgelehnt</div>
+							{% else %}
+							<div class="col"></div>
+							{% endif %}
+							<div class="col">{{ bewerbungen.Bewerbungen }}</div>
+						</div>
+					{% endfor %}
+				</div>
+				{% elseif user_rights.Rechte == 'Alle' %}
 				<div class="container">
 					<p>Folgende Bewerbungen sind offen:</p>
 					<div class="row">
 						<div class="col">
-							<p>Stellenbezeichnung:</p>
+							<p>Angenommene:</p>
 						</div>
 						<div class="col">
-							<p>Datum:</p>
+							<p>Abgelehnte:</p>
 						</div>
 						<div class="col">
-							<p>Arbeitgeber:</p>
+							<p>Bewerbungen:</p>
 						</div>
 					</div>
 					{% for bewerbung in jobs %}
 						<div class="row">
-							<div class="col">{{ bewerbung.Angenommen }}</div>
-							<div class="col">{{ bewerbung.Abgelehnt }}</div>
+							{% if bewerbungen.Angenommen %}
+							<div class="col">Angenommen</div>
+							{% else %}
+							<div class="col"></div>
+							{% endif %}
+							{% if bewerbungen.Abgelehnt %}
+							<div class="col">Abgelehnt</div>
+							{% else %}
+							<div class="col"></div>
+							{% endif %}
 							<div class="col">{{ bewerbung.Bewerbungen }}</div>
-						</div>
-					{% endfor %}
-				</div>
-				{% elseif user_rights["Alle"] %}
-				<div class="container">
-					<p>Folgende Bewerbungen sind offen:</p>
-					<div class="row">
-						<div class="col">
-							<p>Stellenbezeichnung:</p>
-						</div>
-						<div class="col">
-							<p>Datum:</p>
-						</div>
-						<div class="col">
-							<p>Arbeitgeber:</p>
-						</div>
-					</div>
-					{% for bewerbung in bewerbungen %}
-						<div class="row">
-							<div class="col">{{ bewerbung.description }}</div>
-							<div class="col">{{ bewerbung.date }}</div>
-							<div class="col">{{ bewerbung.employer }}</div>
 						</div>
 					{% endfor %}
 				</div>
@@ -67,3 +120,24 @@
 	</form>
 
 {% endblock %}
+
+<script>
+function sortTable(columnIndex) {
+    const table = document.getElementById("bewerbungenTable");
+    const tbody = table.tBodies[0];
+    const rows = Array.from(tbody.rows);
+    const asc = table.dataset.sortOrder !== "asc";
+
+    rows.sort((a, b) => {
+        const aText = a.cells[columnIndex].innerText.trim();
+        const bText = b.cells[columnIndex].innerText.trim();
+
+        return asc
+            ? aText.localeCompare(bText, 'de', { numeric: true })
+            : bText.localeCompare(aText, 'de', { numeric: true });
+    });
+
+    rows.forEach(row => tbody.appendChild(row));
+    table.dataset.sortOrder = asc ? "asc" : "desc";
+}
+</script>
