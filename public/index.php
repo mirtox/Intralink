@@ -204,6 +204,19 @@ switch ($page) {
         exit;
        
     case 'bewerbungen':
+        if($internalBtn == "btn_add_employer"){
+            saveEmployer($pdo); // Funktion zum Speichern des Arbeitgebers
+            $templateVarts['internal_btn'] = 'btn_arbeitgeber_ubersicht'; 
+        }
+        
+        if($internalBtn == "btn_new_employer"){
+            $templateVars['branchen'] = getBranchen($pdo); // Branchen aus der DB holen
+        }
+        
+        if($internalBtn == "btn_arbeitgeber_ubersicht"){
+            $templateVars['Employers'] = getEmployers($pdo); // Funktion zum Laden der Arbeitgeberübersicht
+        }
+        
         echo $twig->render('bewerbungen.html.twig', $templateVars);
         break;
         
@@ -213,3 +226,60 @@ switch ($page) {
         break;
 }
 
+function getEmployers(PDO $pdo): array {
+    $stmt = $pdo->prepare("SELECT * FROM Unternehmen");
+    $stmt->execute();
+    return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+}
+
+function saveEmployer(PDO $pdo) {
+
+    // Volles Statement
+    $obj_data = [  
+        'firma'        => $_GET['firma'] ?? '',
+        'branche'      => $_GET['branche'] ?? '',
+        'adresse'      => $_GET['adresse'] ?? '',
+        'plz'          => $_GET['plz'] ?? '',
+        'ort'          => $_GET['ort'] ?? '',
+        'emailallg'    => $_GET['emailallg'] ?? '',
+        'emailhr'      => $_GET['emailhr'] ?? '',
+        'emaillit'     => $_GET['emaillit'] ?? '',
+        'telefon'      => $_GET['telefon'] ?? '',
+        'website'      => $_GET['website'] ?? '',
+        'sichtbarkeit' => $_GET['sichtbarkeit'] ?? ''
+    ];
+
+
+    // Nicht für das volle Statement
+    $obj_data2 = [  
+        'firma'        => $_GET['firma'] ?? '',
+        'emailallg'    => $_GET['emailallg'] ?? '',
+        'emailhr'      => $_GET['emailhr'] ?? '',
+        'emaillit'     => $_GET['emaillit'] ?? '',
+        'telefon'      => $_GET['telefon'] ?? '',
+        'website'      => $_GET['website'] ?? '',
+     ];
+
+    /* Volles Statement 
+    $stmt = $pdo->prepare("
+        INSERT INTO Unternehmen (firma, branche, adresse, plz, ort, emailallg, emailhr, emaillit, telefon, website, sichtbarkeit)
+        VALUES (:firma, :branche, :adresse, :plz, :ort, :emailallg, :emailhr, :emaillit, :telefon, :website, :sichtbarkeit)");
+    */
+    $stmt = $pdo->prepare("
+        INSERT INTO Unternehmen 
+            (Firmennamen, EmailAlg, EmailHR, EmailITL, Telefon, WebURL)
+        VALUES 
+            (:firma, :emailallg, :emailhr, :emaillit, :telefon, :website)");
+    $stmt->execute($obj_data2);
+
+}
+
+function getBranchen(PDO $pdo): array {
+    
+    $stmt = $pdo->prepare("SELECT Branche FROM Branche");
+    $stmt->execute();
+
+    $branchen = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
+    return array_column($branchen, 'Branche');
+}
