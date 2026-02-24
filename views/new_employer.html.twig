@@ -6,8 +6,8 @@
 {# Seiteninhalt #}
 {% block content %}
 
-{# Testdaten im Hauptbereich #}
-{% set branchen = ["Medizin", "Lebensmittel", "Maschinenbau", "Logistik"] %}
+{# Testdaten im Hauptbereich 
+{% set branchen = ["Medizin", "Lebensmittel", "Maschinenbau", "Logistik"] #}
 
 <form method="get" action="#">
   <input type="hidden" name="page" value="bewerbungen">
@@ -22,10 +22,10 @@
       <input type="text" id="firma" name="firma" required>  
       <label for="branche">Branche:</label>
       <select id="branche" name="branche" required>
-        <option value="" disabled selected>Branche wählen</option>
+        <option value="" {% if not branche %}selected{% endif %}>Branche auswählen</option>
         {% set id = 0 %}
         {% for branche in branchen %}
-          <option value="test{{id}}">{{branche}}</option>
+          <option value="{{id}}">{{branche}}</option>
           {% set id = id + 1 %}
         {% endfor %}
       </select> 
@@ -48,8 +48,8 @@
       <label for="sichtbarkeit">Sichtbarkeit:</label>
       <select id="sichtbarkeit" name="sichtbarkeit" required>
         <option value="" disabled selected>Sichtbarkeit wählen</option>
-        <option value="öffentlich">Öffentlich</option>
-        <option value="privat">Privat</option>
+        <option value="1">Öffentlich</option>
+        <option value="0">Privat</option>
       </select>
       <button type="submit" name="internal_btn" value="btn_add_employer">Arbeitgeber hinzufügen</button>
     </div>

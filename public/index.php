@@ -29,6 +29,8 @@ $twig   = new \Twig\Environment($loader, [
     'cache' => false,
 ]);
 
+$twig->addExtension(new \Twig\Extension\DebugExtension());
+
 // **a) Global base_path registrieren**
 $twig->addGlobal('base_path', $basePath);
 
@@ -102,8 +104,33 @@ function getChatMessages(PDO $pdo): array {
     return $messages;
 }
 
-// === [8] Template-Daten zusammenstellen ===================
+// === [8] Userrechte laden =============================
+function getUserRights($userid, PDO $pdo): array {
+    if (!$userid) return [];
+    $stmt = $pdo->prepare("
+        SELECT 
+            sg.*, 
+            ag.*
+        FROM RechtSG AS sg
+        JOIN RechtAllgemein AS ag ON ag.id = sg.id
+        WHERE sg.id = ?
+    ");
+    $stmt->execute([$userid]);
+    return $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+}
+
+// === [9] Bewerbungen laden =============================
+function getUserApplications($userid, PDO $pdo): array {
+    if (!$userid) return [];
+    $stmt = $pdo->prepare("SELECT * FROM Praktika WHERE id = ?");
+    $stmt->execute([$userid]);
+    return $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+}
+
+// === [10] Template-Daten zusammenstellen ===================
 $user_data  = $userid ? getUserData($userid, $pdo) : [];
+$user_visibility = $userid ? getUserRights($userid, $pdo) : [];
+$user_applications = $userid ? getUserApplications($userid, $pdo) : [];
 $messages   = getChatMessages($pdo);
 $page       = $_GET['page'] ?? 'home';
 $cookieOk   = ($_COOKIE['cookieConsent'] ?? '') === 'accepted';
@@ -113,15 +140,18 @@ $internalBtn = $_GET['internal_btn'] ?? '';
 $templateVars = [
     'username'        => $username,
     'user_data'       => $user_data,
+    'user_rights'     => $user_visibility,
+    'user_jobs'       => $user_applications,
     'messages'        => $messages,
     'current_user_id' => $userid,
     'announcements'   => [],          // falls Du Ankündigungen laden willst
     'show_modal'      => $showModal,
     'internal_btn'    => $internalBtn,
+    'id'              => $_GET['id'] ?? null,
     // 'base_path' brauchen wir hier **nicht** mehr, weil wir es als Global registriert haben
 ];
 
-// === [9] Routing (Page-Parameter) ===========================
+// === [11] Routing (Page-Parameter) ===========================
 switch ($page) {
     case 'home':
         echo $twig->render('home.html.twig', $templateVars);
@@ -177,6 +207,29 @@ switch ($page) {
         exit;
        
     case 'bewerbungen':
+        
+        if($internalBtn == "btn_add_employer"){
+            saveEmployer($pdo); // Funktion zum Speichern des Arbeitgebers
+            $templateVarts['internal_btn'] = 'btn_arbeitgeber_ubersicht'; 
+        }
+
+        if($internalBtn == "btn_add_jobportal"){
+            saveJobportal($pdo); // Funktion zum Speichern des Arbeitgebers
+            $templateVarts['internal_btn'] = 'btn_jobportal_ubersicht'; 
+        }
+        
+        if($internalBtn == "btn_new_employer"){
+            $templateVars['branchen'] = getBranchen($pdo); // Branchen aus der DB holen
+        }
+        
+       
+        $templateVars['employers'] = getEmployers($pdo); // Funktion zum Laden der Arbeitgeberübersicht
+        
+
+       
+        $templateVars['jobportale'] = getJobportale($pdo); // Funktion zum Laden der Jobportaleübersicht
+        
+        
         echo $twig->render('bewerbungen.html.twig', $templateVars);
         break;
     
@@ -190,3 +243,84 @@ switch ($page) {
         break;
 }
 
+function getEmployers(PDO $pdo): array {
+    $stmt = $pdo->prepare("SELECT * FROM employers");
+    $stmt->execute();
+    $employers = $stmt->fetchAll(PDO::FETCH_ASSOC) ?? [];
+    //var_dump($employers );
+    return $employers;
+}
+
+function  getJobportale($pdo){
+    $stmt = $pdo->prepare("SELECT * FROM jobportale");
+    $stmt->execute();
+    $jobportale = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    
+    return $jobportale ?? [];
+}
+
+function saveJobportal(PDO $pdo) {
+
+    $obj_data = [  
+        'name'        => $_GET['name'] ?? '',
+        'website'     => $_GET['website'] ?? ''
+    ];
+
+    $stmt = $pdo->prepare("
+        INSERT INTO jobportale (name, website)
+        VALUES (:name, :website)");
+    $stmt->execute($obj_data);
+
+}
+function saveEmployer(PDO $pdo) {
+
+    // Volles Statement
+    $obj_data = [  
+        'firma'        => $_GET['firma'] ?? '',
+        'branche'      => $_GET['branche'] ?? '',
+        'adresse'      => $_GET['adresse'] ?? '',
+        'plz'          => $_GET['plz'] ?? '',
+        'ort'          => $_GET['ort'] ?? '',
+        'emailallg'    => $_GET['emailallg'] ?? '',
+        'emailhr'      => $_GET['emailhr'] ?? '',
+        'emaillit'     => $_GET['emaillit'] ?? '',
+        'telefon'      => $_GET['telefon'] ?? '',
+        'website'      => $_GET['website'] ?? '',
+        'sichtbarkeit' => $_GET['sichtbarkeit'] ?? ''
+    ];
+
+
+    // Nicht für das volle Statement
+    $obj_data2 = [  
+        'firma'        => $_GET['firma'] ?? '',
+        'emailallg'    => $_GET['emailallg'] ?? '',
+        'emailhr'      => $_GET['emailhr'] ?? '',
+        'emaillit'     => $_GET['emaillit'] ?? '',
+        'telefon'      => $_GET['telefon'] ?? '',
+        'website'      => $_GET['website'] ?? '',
+     ];
+
+    // Volles Statement 
+    $stmt = $pdo->prepare("
+        INSERT INTO employers (firma, branche, adresse, plz, ort, emailallg, emailhr, emaillit, telefon, website, sichtbarkeit)
+        VALUES (:firma, :branche, :adresse, :plz, :ort, :emailallg, :emailhr, :emaillit, :telefon, :website, :sichtbarkeit)");
+    /*
+    $stmt = $pdo->prepare("
+        INSERT INTO employers 
+            (Firmennamen, EmailAlg, EmailHR, EmailITL, Telefon, WebURL)
+        VALUES 
+            (:firma, :emailallg, :emailhr, :emaillit, :telefon, :website)");
+            */
+    $stmt->execute($obj_data);
+
+}
+
+function getBranchen(PDO $pdo): array {
+    
+    $stmt = $pdo->prepare("SELECT Branche FROM Branche");
+    $stmt->execute();
+
+    $branchen = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
+    return array_column($branchen, 'Branche');
+}

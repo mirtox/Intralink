@@ -17,14 +17,14 @@
       <div class="application-header"><h4>Bewerbungen</h4></div>
       <div class="application-header">
         <a href="{{ base_path }}/index.php?page=bewerbungen&internal_btn=btn_jobportale" class="menu-item">Jobportale</a>
-        <a href="{{ base_path }}/index.php?page=bewerbungen&internal_btn=btn_arbeitgeber_ubersicht" class="menu-item">Arbeitgeber</a>
-        <a href="{{ base_path }}/index.php?page=bewerbungen&internal_btn=btn_job_application" class="menu-item">TODO Bewerbungen getätigt</a>
+        <a href="{{ base_path }}/index.php?page=bewerbungen&internal_btn=btn_arbeitgeber" class="menu-item">Arbeitgeber</a>
+        <a href="{{ base_path }}/index.php?page=bewerbungen&internal_btn=btn_job_application" class="menu-item">Bewerbungen</a>
         <a href="{{ base_path }}/index.php?page=bewerbungen&internal_btn=btn_add" class="menu-item">Add</a>
       </div>
-     
+    
         {% if internal_btn == 'btn_jobportale' %}
           {% include 'jobportale.html.twig' %}
-        {% elseif internal_btn == 'btn_arbeitgeber_ubersicht' %}
+        {% elseif internal_btn == 'btn_arbeitgeber' %}
           {% include 'arbeitgeber_ubersicht.html.twig' %}
         {% elseif internal_btn == 'btn_employer' %}
           {% include 'arbeitgeber.html.twig' %}
@@ -48,6 +48,7 @@
           {# include 'add.html.twig' #}
           <div class="application-messages">
             <p>TODO Jobportal zu Datenbank hinzufügen Logik hier einfügen.</p>
+
           </div>
         {% elseif internal_btn == 'btn_add_bewerbung' %}
           {% include 'new_bewerbung.html.twig' %}

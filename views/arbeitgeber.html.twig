@@ -5,23 +5,36 @@
 
 {# Seiteninhalt #}
 {% block content %}
+  {% set employer = employers|filter(f => f.id == id)|first %}
 
-<div class="application-messages">
-    <h4>Arbeitgeber name</h4>
+  {% if employer %}
+
+    <div class="application-messages">
+    <h4>{{ employer.firma }}</h4>
     <div class="employer-form_details">
-      <label for="branche">Branche</label>:<label id="branche">Branche</label>
-      <label for="address">Adresse</label>:<label id="address">Adresse</label>
-      <label for="plz">PLZ</label>:<label id="plz">plz</label>
-      <label for="ort">Ort</label>:<label id="ort">ort</label>
-      <label for="emailallg">E-Mail Allg.</label>:<label id="emailallg"><a href="mailto:{{ emailallg }}">Email senden</a></label>
-      <label for="emailhr">E-Mail HR.</label>:<label id="emailhr"><a href="mailto:{{ emailhr }}">Email senden</a></label>
-      <label for="emailleiter">E-Mail Leiter IT</label>:<label id="emailleiter"><a href="mailto:{{ emailleiter }}">Email senden</a></label>
-      <label for="website">Webseite</label>:<label id="website"><a href="https://www.enrico-s.ch" target="_blank">Webseite besuchen</a></label>
+      <label for="branche">Branche</label>:<label id="branche">{{employer.branche}}</label>
+      <label for="address">Adresse</label>:<label id="address">{{employer.adresse}}</label>
+      <label for="plz">PLZ</label>:<label id="plz">{{employer.plz}}</label>
+      <label for="ort">Ort</label>:<label id="ort">{{employer.ort}}</label>
+      <label for="emailallg">E-Mail Allg.</label>:<label id="emailallg"><a href="mailto:{{employer.emailallg}}">Email senden</a></label>
+
+      {% if employer.emailhr is defined %}
+        <label for="emailhr">E-Mail HR.</label>:<label id="emailhr"><a href="mailto:{{employer.emailhr}}">Email senden</a></label>
+      {% endif %}
+
+      {% if employer.Emaillit is defined %}
+        <label for="emailleiter">E-Mail Leiter IT</label>:<label id="emailleiter"><a href="mailto:{{employer.Emaillit}}">Email senden</a></label>
+      {% endif %}
+
+      <label for="website">Webseite</label>:<label id="website"><a href="{{employer.website}}" target="_blank">Webseite besuchen</a></label>
     </div>
     <br>
     <button type="submit" name="internal_btn" value="btn_add_jobportal">Bewerbung gesendet</button>
   </div>
 
+  {% else %}
+    <p>404 - Firma nicht gefunden</p>
+  {% endif %}
 {% endblock %}
 
   

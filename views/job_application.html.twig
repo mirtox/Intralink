@@ -1,34 +1,143 @@
 {# Seitentitel setzen #}
 {% block title %}
-  <title>Meine Bewerbungen – Intralink Chat Olten</title>
+	<title>Meine Bewerbungen – Intralink Chat Olten</title>
 {% endblock %}
 
 {# Seiteninhalt #}
 {% block content %}
 
+{% set jobs = user_jobs is iterable and user_jobs[0] is defined 
+    ? user_jobs 
+    : [ user_jobs ] 
+%}
+<!-- <pre>
+{{dump(user_rights)}}
+</pre> -->
+	<form method="get" action="?page=bewerbungen">
+		<div class="application-messages">
+			<!-- Für verschiedene Darstellungen gemäss User-Rechte-->
+			{% if user_rights.Recht == 'APP' %}
+<div class="container">
+    <p>Bewerbungen von {{ username }}</p>
 
-  {# Testdaten im Hauptbereich #}
-  {% set bewerbungen = [
-    {'description': 'Praktikant Applikationsentwicklung', 'date': '11.11.2025', 'employer': 'Testfirma AG'  },
-    {'description': 'Praktikant Plattformentwicklung', 'date': '06.06.2025', 'employer': 'Muster GmbH'  },
-    {'description': 'Praktikant ICT', 'date': '09.09.2025', 'employer': 'Beispiel AG'  }
-  ] %}
-
-
-<form method="get" action="?page=bewerbungen">
- <!-- <div class="application-header_2">
-    <a href="{{ base_path }}/index.php?page=bewerbungen&internal_btn=btn_new_employer" class="menu-item">Neuer Arbeitgeber</a>
-    <a href="{{ base_path }}/index.php?page=bewerbungen&internal_btn=btn_arbeitgeber" class="menu-item">TODO a tag</a>
-  </div> -->
-  <div class="application-messages">
-        <p>Folgende Bewerbungen sind offen:</p>
-        <ul>
-          {% for bewerbung in bewerbungen %}
-              <li>{{ bewerbung.description }} {{ bewerbung.date }}, {{ bewerbung.employer }}</li>
-          {% endfor %}
-        </ul>
-      </div>
-   
-</form>
+    <table class="table table-striped table-hover" id="bewerbungenTable">
+        <thead>
+            <tr>
+                <th onclick="sortTable(0)">Angenommen ⬍</th>
+                <th onclick="sortTable(1)">Abgelehnt ⬍</th>
+                <th onclick="sortTable(2)">Bewerbungen ⬍</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for bewerbungen in jobs %}
+                <tr>
+                    <td>
+                        {% if bewerbungen.Angenommen %}
+                            Angenommen
+						{% else %}
+							--
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if bewerbungen.Abgelehnt %}
+                            Abgelehnt
+						{% else %}
+							--
+                        {% endif %}
+                    </td>
+                    <td>{{ bewerbungen.Bewerbungen }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+				{% elseif user_rights.Recht == 'PLT' %}
+								<div class="container">
+					<p>Folgende Bewerbungen sind offen:</p>
+					<div class="row">
+						<div class="col">
+							<p>Angenommene:</p>
+						</div>
+						<div class="col">
+							<p>Abgelehnte:</p>
+						</div>
+						<div class="col">
+							<p>Bewerbungen:</p>
+						</div>
+					</div>
+					{% for bewerbungen in jobs %}
+						<div class="row">
+							{% if bewerbungen.Angenommen %}
+							<div class="col">Angenommen</div>
+							{% else %}
+							<div class="col"></div>
+							{% endif %}
+							{% if bewerbungen.Abgelehnt %}
+							<div class="col">Abgelehnt</div>
+							{% else %}
+							<div class="col"></div>
+							{% endif %}
+							<div class="col">{{ bewerbungen.Bewerbungen }}</div>
+						</div>
+					{% endfor %}
+				</div>
+				{% elseif user_rights.Rechte == 'Alle' %}
+				<div class="container">
+					<p>Folgende Bewerbungen sind offen:</p>
+					<div class="row">
+						<div class="col">
+							<p>Angenommene:</p>
+						</div>
+						<div class="col">
+							<p>Abgelehnte:</p>
+						</div>
+						<div class="col">
+							<p>Bewerbungen:</p>
+						</div>
+					</div>
+					{% for bewerbung in jobs %}
+						<div class="row">
+							{% if bewerbungen.Angenommen %}
+							<div class="col">Angenommen</div>
+							{% else %}
+							<div class="col"></div>
+							{% endif %}
+							{% if bewerbungen.Abgelehnt %}
+							<div class="col">Abgelehnt</div>
+							{% else %}
+							<div class="col"></div>
+							{% endif %}
+							<div class="col">{{ bewerbung.Bewerbungen }}</div>
+						</div>
+					{% endfor %}
+				</div>
+				{% else %}
+				<div class="container">
+					<p>Keine Bewerbungen sind offen</p>
+				</div>
+				{% endif %}
+		</div>
+	</form>
 
 {% endblock %}
+
+<script>
+function sortTable(columnIndex) {
+    const table = document.getElementById("bewerbungenTable");
+    const tbody = table.tBodies[0];
+    const rows = Array.from(tbody.rows);
+    const asc = table.dataset.sortOrder !== "asc";
+
+    rows.sort((a, b) => {
+        const aText = a.cells[columnIndex].innerText.trim();
+        const bText = b.cells[columnIndex].innerText.trim();
+
+        return asc
+            ? aText.localeCompare(bText, 'de', { numeric: true })
+            : bText.localeCompare(aText, 'de', { numeric: true });
+    });
+
+    rows.forEach(row => tbody.appendChild(row));
+    table.dataset.sortOrder = asc ? "asc" : "desc";
+}
+</script>
