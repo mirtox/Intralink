@@ -33,6 +33,11 @@
           <td>{{ user_data.email }}</td>
         </tr>
         <tr>
+          <th>MFA-Token:</th>
+          <td>{{ user_data.mfatoken }}
+          <!-- <td><img src="{{ qrCodeUrl }}" alt="Scan this QR code with Google Authenticator"></td>  -->
+        </tr>
+        <tr>
           <th>Klasse / Schule:</th>
           <td>{{ user_data.classid }}</td>
         </tr>
@@ -53,8 +58,8 @@
           <td>{{ user_data.Adresse }}</td>
         </tr>
         <tr>
-          <th>Programmiersprachen:</th>
-          <td>{{ user_data.Programmiersprache }}
+          <th>Programmiersprache:</th>
+          <td>{{ user_data.Sprachen_name }}
         </tr>
       </table>
 

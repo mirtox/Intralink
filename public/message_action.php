@@ -13,6 +13,8 @@ if (!$userId) {
     exit;
 }
 
+
+
 // --- 2) Request-Daten einlesen ------------------------------
 $input     = json_decode(file_get_contents('php://input'), true) ?: $_POST;
 $action    = $input['action']    ?? null;

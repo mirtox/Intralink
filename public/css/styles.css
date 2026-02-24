@@ -500,3 +500,27 @@ main,
   grid-template-columns: 130px 10px 1fr;
   gap: 10px;
 }
+
+.dashboard {
+    display: flex;
+    gap: 20px;                   
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 200px;
+    height: 150px;
+    border: none;
+    background-color: darkgray;
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+    border-radius: 8px;
+}
+
+.card img {
+  margin-bottom: 20px;
+}

@@ -25,6 +25,21 @@
             <input type="text" class="form-control" id="new_username" name="new_username" placeholder="Neuer Username eingeben">
         </div>
 
+        {# MFA aktivieren #}
+        <div class="mb-3">
+            <label for="new_mfa" class="form-label">MFA Aktivieren?</label>
+            <div class="yes-option">
+                <input type="radio" id="mfa-yes" name="new_mfa" value="1"
+                {% if user_data.MFA == 1 %}checked{% endif %}>
+                <label for="mfa-yes" class="form-label">Ja</label>
+            </div>
+            <div class="no-option">
+                <input type="radio" id="mfa-no" name="new_mfa" value="0" 
+                {% if user_data.MFA == 0 %}checked{% endif %}>
+                <label for="mfa-no" class="form-label">Nein</label>
+            </div>
+        </div>
+
         {# email ändern #}
         <div class="mb-3">
             <label for="new_email" class="form-label">Neue E-Mail</label>
@@ -59,6 +74,7 @@
         <div class="mb-3">
             <label for="new_plang" class="form-label">Neue Programmiersprache</label>
             <input type="text" class="form-control" id="new_plang" name="new_plang" placeholder="Neue Programmiersprache eingeben">
+            <input type="hidden" id="new_plang_id" name="new_plang_id">
         </div>
 
         

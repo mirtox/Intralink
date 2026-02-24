@@ -65,7 +65,9 @@ $pdo = getDBConnection();
 // === [6] Benutzerdaten (falls eingeloggt) ===================
 function getUserData($userid, PDO $pdo): array {
     if (!$userid) return [];
-    $stmt = $pdo->prepare("SELECT * FROM users WHERE ukey = ?");
+    $stmt = $pdo->prepare("SELECT users.*, ProgrammierSprachen.Sprachen AS Sprachen_name FROM users
+        LEFT JOIN ProgrammierSprachen ON users.ProgSprache = ProgrammierSprachen.id
+        WHERE users.ukey = ?");
     $stmt->execute([$userid]);
     return $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
 }
@@ -176,6 +178,10 @@ switch ($page) {
        
     case 'bewerbungen':
         echo $twig->render('bewerbungen.html.twig', $templateVars);
+        break;
+    
+    case 'admin':
+        echo $twig->render('admin.html.twig', $templateVars);
         break;
         
     default:

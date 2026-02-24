@@ -1,10 +1,13 @@
 <?php
 session_start();
+
 require_once __DIR__ . '/../src/config/db.php';
+require_once("GoogleAuthenticator.php");
 
 header('Content-Type: application/json'); // JSON-Antwort an den Client
 
 $pdo = getDBConnection(); // Verbindung zur Datenbank
+$ga = new PHPGangsta_GoogleAuthenticator();
 
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     echo json_encode([
@@ -19,7 +22,7 @@ $username = trim($_POST["username"] ?? '');
 $password = $_POST["password"] ?? '';
 $email    = trim($_POST["email"] ?? '');
 $class    = trim($_POST["class"] ?? '');
-$mfa      = trim($_POST["mfa"] ?? ''); // optional
+$mfa      = $ga->createSecret(); // optional
 
 // Eingabevalidierung
 if (empty($username) || empty($password) || empty($email) || empty($class) ) {

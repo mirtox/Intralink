@@ -4,6 +4,7 @@ session_start();
 // === Konfiguration einbinden ===
 require_once __DIR__ . '/../src/config/db.php';
 require_once __DIR__ . '/../vendor/autoload.php';
+require_once("GoogleAuthenticator.php");
 
 // === Basis-Pfad definieren (lokal vs. live)
 $basePath = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/');
@@ -28,15 +29,17 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if ($user) {
         if (password_verify($password, $user['password'])) {
 
-            // === MFA prüfen, wenn aktiv
-            if (!empty($user['mfatoken'])) {
+            // === MFA prüfen, wenn aktiv (Umschreiben ob MFA aktiv oder nicht)
+            if ($user['MFA'] == 1) {
                 $ga = new PHPGangsta_GoogleAuthenticator();
+                $qrCodeUrl = $ga->getQRCodeGoogleUrl('AuthCode', $secret);
+
                 if (!$ga->verifyCode($user['mfatoken'], $mfaInput, 1)) {
                     // ➡️ zurück zur Loginseite mit MFA-Fehler
                     header("Location: {$basePath}/index.php?page=home&show_modal=login&error=mfa");
                     exit;
                 }
-            }
+            } 
 
             // ✅ Login erfolgreich – Session und Cookies setzen
             $_SESSION['userid'] = $user['ukey'];

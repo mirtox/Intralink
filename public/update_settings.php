@@ -4,7 +4,7 @@ require_once __DIR__ . '/../src/config/db.php';
 require_once __DIR__ . '/../vendor/autoload.php';
 
 // === Basis-Pfad definieren (lokal vs. live)
-$basePath = '/Iso-Chat/public';
+$basePath = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/');
 if ($_SERVER['HTTP_HOST'] === 'g1.cfserver.ch') {
     $basePath = '';
 }
@@ -26,6 +26,7 @@ $newStudy = trim($_POST['new_study'] ?? "");
 $newRegion = trim($_POST['new_region'] ?? "");
 $newAdress = trim($_POST['new_adress'] ?? "");
 $newPlang = trim($_POST['new_plang'] ?? "");
+$mfaactive = ($_POST['new_mfa'] == "1") ? 1 : 0;
 
 // Fetch the user from the database
 $stmt = $pdo->prepare("SELECT * FROM users WHERE ukey = ?"); // Replace 'id' with the correct column name, e.g., 'ukey'
@@ -75,9 +76,32 @@ if (!empty($newAdress)) {
 }
 
 if (!empty($newPlang)) {
-    $updateFields[] = "Programmiersprache = ?";
-    $params[] = $newPlang;
+
+    // prüfen ob Sprache existiert
+    $stmtLang = $pdo->prepare(
+        "SELECT id FROM ProgrammierSprachen WHERE LOWER(Sprachen) = LOWER(?)"
+    );
+    $stmtLang->execute([$newPlang]);
+    $language = $stmtLang->fetch(PDO::FETCH_ASSOC);
+
+    if ($language) {
+        $languageId = $language['id'];
+    } else {
+        // neu anlegen
+        $insertLang = $pdo->prepare(
+            "INSERT INTO ProgrammierSprachen (Sprachen) VALUES (?)"
+        );
+        $insertLang->execute([$newPlang]);
+        $languageId = $pdo->lastInsertId();
+    }
+    $updateFields[] = "ProgSprache = ?";
+    $params[] = $languageId;
 }
+
+
+    $updateFields[] = "MFA = ?";
+    $params[] = $mfaactive;
+
 
 if (!empty($updateFields)) {
     $params[] = $userid;
@@ -87,4 +111,5 @@ if (!empty($updateFields)) {
 }
 
 header("Location: {$basePath}/index.php?page=settings&success=1");
+
 exit;

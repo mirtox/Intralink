@@ -20,6 +20,15 @@ if (!isset($_SESSION['userid'])) {
     exit;
 }
 
+if ($user_data.Block == 1) {
+    http_response_code(403);
+    echo json_encode([
+        "success" => false,
+        "message" => "Du bist blockiert und kannst keine Nachrichten senden."
+    ]);
+    exit();
+}
+
 // Eingaben auslesen
 $userId  = $_SESSION['userid'];
 $chatId  = $_POST['chatid'] ?? null;
