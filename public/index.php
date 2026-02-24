@@ -138,6 +138,7 @@ $templateVars = [
     'announcements'   => [],          // falls Du Ankündigungen laden willst
     'show_modal'      => $showModal,
     'internal_btn'    => $internalBtn,
+    'id'              => $_GET['id'] ?? null,
     // 'base_path' brauchen wir hier **nicht** mehr, weil wir es als Global registriert haben
 ];
 
@@ -197,18 +198,28 @@ switch ($page) {
         exit;
        
     case 'bewerbungen':
+        
         if($internalBtn == "btn_add_employer"){
             saveEmployer($pdo); // Funktion zum Speichern des Arbeitgebers
             $templateVarts['internal_btn'] = 'btn_arbeitgeber_ubersicht'; 
+        }
+
+        if($internalBtn == "btn_add_jobportal"){
+            saveJobportal($pdo); // Funktion zum Speichern des Arbeitgebers
+            $templateVarts['internal_btn'] = 'btn_jobportal_ubersicht'; 
         }
         
         if($internalBtn == "btn_new_employer"){
             $templateVars['branchen'] = getBranchen($pdo); // Branchen aus der DB holen
         }
         
-        if($internalBtn == "btn_arbeitgeber_ubersicht"){
-            $templateVars['Employers'] = getEmployers($pdo); // Funktion zum Laden der Arbeitgeberübersicht
-        }
+       
+        $templateVars['employers'] = getEmployers($pdo); // Funktion zum Laden der Arbeitgeberübersicht
+        
+
+       
+        $templateVars['jobportale'] = getJobportale($pdo); // Funktion zum Laden der Jobportaleübersicht
+        
         
         echo $twig->render('bewerbungen.html.twig', $templateVars);
         break;
@@ -220,11 +231,34 @@ switch ($page) {
 }
 
 function getEmployers(PDO $pdo): array {
-    $stmt = $pdo->prepare("SELECT * FROM Unternehmen");
+    $stmt = $pdo->prepare("SELECT * FROM employers");
     $stmt->execute();
-    return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+    $employers = $stmt->fetchAll(PDO::FETCH_ASSOC) ?? [];
+    //var_dump($employers );
+    return $employers;
 }
 
+function  getJobportale($pdo){
+    $stmt = $pdo->prepare("SELECT * FROM jobportale");
+    $stmt->execute();
+    $jobportale = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    
+    return $jobportale ?? [];
+}
+
+function saveJobportal(PDO $pdo) {
+
+    $obj_data = [  
+        'name'        => $_GET['name'] ?? '',
+        'website'     => $_GET['website'] ?? ''
+    ];
+
+    $stmt = $pdo->prepare("
+        INSERT INTO jobportale (name, website)
+        VALUES (:name, :website)");
+    $stmt->execute($obj_data);
+
+}
 function saveEmployer(PDO $pdo) {
 
     // Volles Statement
@@ -253,17 +287,18 @@ function saveEmployer(PDO $pdo) {
         'website'      => $_GET['website'] ?? '',
      ];
 
-    /* Volles Statement 
+    // Volles Statement 
     $stmt = $pdo->prepare("
-        INSERT INTO Unternehmen (firma, branche, adresse, plz, ort, emailallg, emailhr, emaillit, telefon, website, sichtbarkeit)
+        INSERT INTO employers (firma, branche, adresse, plz, ort, emailallg, emailhr, emaillit, telefon, website, sichtbarkeit)
         VALUES (:firma, :branche, :adresse, :plz, :ort, :emailallg, :emailhr, :emaillit, :telefon, :website, :sichtbarkeit)");
-    */
+    /*
     $stmt = $pdo->prepare("
-        INSERT INTO Unternehmen 
+        INSERT INTO employers 
             (Firmennamen, EmailAlg, EmailHR, EmailITL, Telefon, WebURL)
         VALUES 
             (:firma, :emailallg, :emailhr, :emaillit, :telefon, :website)");
-    $stmt->execute($obj_data2);
+            */
+    $stmt->execute($obj_data);
 
 }
 

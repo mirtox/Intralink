@@ -7,74 +7,11 @@
 {# Seiteninhalt #}
 {% block content %}
 
-
-  {# Testdaten im Hauptbereich #}
-  {# ---------------- ignore ab hier ------------------ #}
-{% set portals = [
-  {
-    'name': 'jobs.ch',
-    'website': 'https://www.jobs.ch/',
-    'telefon': '+41 44 254 69 00',
-    'adresse': 'JobCloud AG, Albisriederstrasse 253, CH-8047 Zürich',
-    'beschreibung': 'Grösstes allgemeines Jobportal der Schweiz, bietet auch viele IT-Stellen.'
-  },
-  {
-    'name': 'Inside-IT Jobs',
-    'website': 'https://jobs.inside-it.ch/',
-    'telefon': '+41 43 243 95 50',
-    'adresse': 'Winsider AG, Rychenbergstrasse 67, 8400 Winterthur',
-    'beschreibung': 'Spezialportal für IT-Fachpersonen.'
-  },
-  {
-    'name': 'ictjobs.ch',
-    'website': 'https://www.ictjobs.ch/',
-    'telefon': '044 451 19 03',
-    'adresse': 'dpi Publishing Service AG, Merkurstrasse 31, 8032 Zürich',
-    'beschreibung': 'Schweizer Plattform für IT- und Telekommunikationsstellen.'
-  },
-  {
-    'name': 'SwissDevJobs',
-    'website': 'https://swissdevjobs.ch/',
-    'telefon': null,
-    'adresse': null,
-    'beschreibung': 'Stellenportal für Softwareentwickler in der Schweiz.'
-  },
-  {
-    'name': 'ITrockt!',
-    'website': 'https://www.itrockt.ch/',
-    'telefon': null,
-    'adresse': null,
-    'beschreibung': 'ICT-Jobbörse mit Fokus auf die Ostschweiz.'
-  },
-  {
-    'name': 'ITjobsswiss',
-    'website': 'https://itjobsswiss.ch/',
-    'telefon': null,
-    'adresse': null,
-    'beschreibung': 'Plattform für IT-Recruiting und Vermittlung.'
-  },
-  {
-    'name': 'itjobschweiz.ch',
-    'website': 'https://www.itjobschweiz.ch/',
-    'telefon': null,
-    'adresse': null,
-    'beschreibung': 'IT-Jobvermittlung für die gesamte Schweiz.'
-  },
-  {
-    'name': 'ICT-Jobs Schweiz',
-    'website': 'https://www.ict-jobs-schweiz.ch/',
-    'telefon': null,
-    'adresse': 'Bruederlinpartner GmbH, Sonnenbergstrasse 19, 6052 Hergiswil',
-    'beschreibung': 'Schweizer Jobportal mit Fokus auf SAP, Data Science und technische Informatik.'
-  }
-] %}
-
-{# ------------------ ignore bis hier ------------------ #}
-
   <div class="application-messages">
     <p>Finde Stellen unter folgenden Jobportalen:</p>
+     
     <ul>
-      {% for portal in portals %}
+      {% for portal in jobportale %}
           <a href="{{ portal.website }}" target="_blank"><li>{{ portal.name }}</li></a>
       {% endfor %}
     </ul>
