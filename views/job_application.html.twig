@@ -31,7 +31,6 @@
 							{% set filtered_jobs = jobs | filter(b => b.Recht == rights or rights == 'ALL') %}
 							{% for bewerbungen in filtered_jobs %}
 								<tr>
-								<td>{{bewerbungen.Recht}}</td>
 									<td>
 										{% if bewerbungen.Angenommen %}
 											Angenommen
