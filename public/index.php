@@ -122,9 +122,24 @@ function getUserRights($userid, PDO $pdo): array {
 // === [9] Bewerbungen laden =============================
 function getUserApplications($userid, PDO $pdo): array {
     if (!$userid) return [];
-    $stmt = $pdo->prepare("SELECT * FROM Praktika WHERE id = ?");
+
+    $stmt = $pdo->prepare("
+        SELECT 
+            p.user_id,
+            p.employer_ID,
+            p.Angenommen,
+            p.Abgelehnt,
+            p.Bewerbungen,
+            e.firma,
+            r.Recht
+        FROM Praktika p
+        INNER JOIN employers e ON e.id = p.employer_ID
+        INNER JOIN RechtSG r ON r.id = p.user_id
+        WHERE p.user_id = ?
+    ");
+
     $stmt->execute([$userid]);
-    return $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
 // === [10] Template-Daten zusammenstellen ===================
@@ -224,6 +239,11 @@ switch ($page) {
         if($internalBtn == "btn_new_employer"){
             $templateVars['branchen'] = getBranchen($pdo); // Branchen aus der DB holen
         }
+
+        if($internalBtn == "btn_new_bewerbung"){
+            saveBewerbung($pdo); // Bewerbung hinzufügen
+            $templateVars['internal_btn'] = 'btn_job_application';
+        }
         
        
         $templateVars['employers'] = getEmployers($pdo); // Funktion zum Laden der Arbeitgeberübersicht
@@ -322,6 +342,29 @@ function saveEmployer(PDO $pdo) {
             */
     $stmt->execute($obj_data);
 
+}
+
+function saveBewerbung(PDO $pdo)
+{
+    $employer_id = !empty($_GET['employer']) ? (int)$_GET['employer'] : null;
+    $user_id = !empty($_GET['userid']) ? (int)$_GET['userid'] : null;
+
+    $application_data = [
+        'arbeitgeber' => $employer_id,
+        'user'        => $user_id,
+        'angenommen'  => (int)($_GET['angenommen'] ?? 0),
+        'abgelehnt'   => (int)($_GET['abgelehnt'] ?? 0),
+        'bewerbungen' => 1
+    ];
+
+    $stmt = $pdo->prepare("
+        INSERT INTO Praktika
+            (employer_ID, user_id, Angenommen, Abgelehnt, Bewerbungen)
+        VALUES
+            (:arbeitgeber, :user, :angenommen, :abgelehnt, :bewerbungen)
+    ");
+
+    $stmt->execute($application_data);
 }
 
 function getBranchen(PDO $pdo): array {

@@ -6,122 +6,59 @@
 {# Seiteninhalt #}
 {% block content %}
 
-{% set jobs = user_jobs is iterable and user_jobs[0] is defined 
+	{% set rights = user_rights.Recht%}
+	{% set jobs = user_jobs is iterable and user_jobs[0] is defined 
     ? user_jobs 
     : [ user_jobs ] 
 %}
-<!-- <pre>
-{{dump(user_rights)}}
-</pre> -->
 	<form method="get" action="?page=bewerbungen">
-		<div class="application-messages">
-			<!-- Für verschiedene Darstellungen gemäss User-Rechte-->
-			{% if user_rights.Recht == 'APP' %}
-<div class="container">
-    <p>Bewerbungen von {{ username }}</p>
+		<div
+			class="application-messages">
+				<div class="container">
+					<p>Bewerbungen von
+						{{ username }}</p>
 
-    <table class="table table-striped table-hover" id="bewerbungenTable">
-        <thead>
-            <tr>
-                <th onclick="sortTable(0)">Angenommen ⬍</th>
-                <th onclick="sortTable(1)">Abgelehnt ⬍</th>
-                <th onclick="sortTable(2)">Bewerbungen ⬍</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for bewerbungen in jobs %}
-                <tr>
-                    <td>
-                        {% if bewerbungen.Angenommen %}
-                            Angenommen
-						{% else %}
-							--
-                        {% endif %}
-                    </td>
-                    <td>
-                        {% if bewerbungen.Abgelehnt %}
-                            Abgelehnt
-						{% else %}
-							--
-                        {% endif %}
-                    </td>
-                    <td>{{ bewerbungen.Bewerbungen }}</td>
-                </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-</div>
-				{% elseif user_rights.Recht == 'PLT' %}
-								<div class="container">
-					<p>Folgende Bewerbungen sind offen:</p>
-					<div class="row">
-						<div class="col">
-							<p>Angenommene:</p>
-						</div>
-						<div class="col">
-							<p>Abgelehnte:</p>
-						</div>
-						<div class="col">
-							<p>Bewerbungen:</p>
-						</div>
-					</div>
-					{% for bewerbungen in jobs %}
-						<div class="row">
-							{% if bewerbungen.Angenommen %}
-							<div class="col">Angenommen</div>
-							{% else %}
-							<div class="col"></div>
-							{% endif %}
-							{% if bewerbungen.Abgelehnt %}
-							<div class="col">Abgelehnt</div>
-							{% else %}
-							<div class="col"></div>
-							{% endif %}
-							<div class="col">{{ bewerbungen.Bewerbungen }}</div>
-						</div>
-					{% endfor %}
+					<table class="table table-striped table-hover" id="bewerbungenTable">
+						<thead>
+							<tr>
+								<th onclick="sortTable(0)">Angenommen ⬍</th>
+								<th onclick="sortTable(1)">Abgelehnt ⬍</th>
+								<th onclick="sortTable(2)">Bewerbungen ⬍</th>
+								<th onclick="sortTable(2)">Arbeitgeber ⬍</th>
+							</tr>
+						</thead>
+						<tbody>
+							{% set filtered_jobs = jobs | filter(b => b.Recht == rights or rights == 'ALL') %}
+							{% for bewerbungen in filtered_jobs %}
+								<tr>
+								<td>{{bewerbungen.Recht}}</td>
+									<td>
+										{% if bewerbungen.Angenommen %}
+											Angenommen
+										{% else %}
+											--
+										{% endif %}
+									</td>
+									<td>
+										{% if bewerbungen.Abgelehnt %}
+											Abgelehnt
+										{% else %}
+											--
+										{% endif %}
+									</td>
+									<td>{{ bewerbungen.Bewerbungen }}</td>
+									<td>{{ bewerbungen.firma }}</td>
+								</tr>
+							{% endfor %}
+						</tbody>
+					</table>
 				</div>
-				{% elseif user_rights.Rechte == 'Alle' %}
-				<div class="container">
-					<p>Folgende Bewerbungen sind offen:</p>
-					<div class="row">
-						<div class="col">
-							<p>Angenommene:</p>
-						</div>
-						<div class="col">
-							<p>Abgelehnte:</p>
-						</div>
-						<div class="col">
-							<p>Bewerbungen:</p>
-						</div>
-					</div>
-					{% for bewerbung in jobs %}
-						<div class="row">
-							{% if bewerbungen.Angenommen %}
-							<div class="col">Angenommen</div>
-							{% else %}
-							<div class="col"></div>
-							{% endif %}
-							{% if bewerbungen.Abgelehnt %}
-							<div class="col">Abgelehnt</div>
-							{% else %}
-							<div class="col"></div>
-							{% endif %}
-							<div class="col">{{ bewerbung.Bewerbungen }}</div>
-						</div>
-					{% endfor %}
-				</div>
-				{% else %}
-				<div class="container">
-					<p>Keine Bewerbungen sind offen</p>
-				</div>
-				{% endif %}
 		</div>
 	</form>
 
 {% endblock %}
 
-<script>
+ <script>
 function sortTable(columnIndex) {
     const table = document.getElementById("bewerbungenTable");
     const tbody = table.tBodies[0];
