@@ -14,27 +14,28 @@
 {% block content %}
 
 {% if user_data.Rechte_alg == 6 %}
-
-<div class="container mt-5">
-    <div class="dashboard">
-        <button class="card"><img src="{{ base_path }}/img/block.png"
-                 alt="Logo"
-                 class="logo me-2"> Blockieren 
-                 </button>
-        <button class="card"><img src="{{ base_path }}/img/gruppe.png"
-                 alt="Logo"
-                 class="logo me-2"> Gruppenemail </button>
-        <button class="card"><img src="{{ base_path }}/img/filter.png"
-                 alt="Logo"
-                 class="logo me-2"> Filter </button>
-        <button type="submit" name="adminBtn" class="card" value="btn-edit-job"><img src="{{ base_path }}/img/edit.png"
-                 alt="Logo"
-                 class="logo me-2"> Jobportale bearbeiten </button>
-        <button type="submit" name="adminBtn" class="card" value="btn-edit-employer"><img src="{{ base_path }}/img/edit.png"
-                 alt="Logo"
-                 class="logo me-2"> Arbeitgeber bearbeiten </button>
+<form method="POST" action=>
+    <div class="container mt-5">
+        <div class="dashboard">
+            <button type="submit" class="card" value="btn-block"><img src="{{ base_path }}/img/block.png"
+                        alt="Logo"
+                        class="logo me-2"> Blockieren 
+                        </button>
+            <button type="submit" class="card" value="btn-gruppe"><img src="{{ base_path }}/img/gruppe.png"
+                        alt="Logo"
+                        class="logo me-2"> Gruppenemail </button>
+            <button type="submit" class="card" value="btn-filter"><img src="{{ base_path }}/img/filter.png"
+                        alt="Logo"
+                        class="logo me-2"> Filter </button>
+            <button type="submit" name="adminBtn" class="card" value="btn-edit-job"><img src="{{ base_path }}/img/edit.png"
+                    alt="Logo"
+                    class="logo me-2"> Jobportale bearbeiten </button>
+            <button type="submit" name="adminBtn" class="card" value="btn-edit-employer"><img src="{{ base_path }}/img/edit.png"
+                    alt="Logo"
+                    class="logo me-2"> Arbeitgeber bearbeiten </button>
+        </div>
     </div>
-</div>
+</form>
 
 {% else %}
     <p>Zugriff verweigert.</p>
