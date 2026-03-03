@@ -256,17 +256,19 @@ switch ($page) {
     
     case 'admin':
         
-        if($adminBtn == "btn-edit-job"){
-            echo $twig->render('edit.html.twig', $templateVars);
-        } else if ($adminBtn == "btn-gruppe"){
+        if ($adminBtn == "btn-gruppe"){
             echo $twig->render('gruppe.html.twig', $templateVars);
         } else if ($adminBtn == "btn-block") {
             echo $twig->render('block.html.twig', $templateVars);
         } else if ($adminBtn == "btn-filter") {
-            echo $twig->render('block.html.twig', $templateVars);
+            echo $twig->render('filter.html.twig', $templateVars);
+        } else if($adminBtn == "btn-edit-employer"){
+            echo $twig->render('edit-employer.html.twig', $templateVars);
+        } else if ($adminBtn == "btn-edit-job") {
+            echo $twig->render('edit-job.html.twig', $templateVars);
         } else {
             echo $twig->render('admin.html.twig', $templateVars);
-        }
+        } 
 
         break;
         

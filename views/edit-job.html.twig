@@ -1,0 +1,27 @@
+{% extends "layout.html.twig" %}
+
+
+    
+
+
+
+
+{# Seitentitel #}
+{% block title %}
+  <title>Admin Dashboard - Intralink Chat Olten</title>
+{% endblock %}
+
+{% block content %}
+
+{% if user_data.Rechte_alg == 6 %}
+
+<div class="container mt-5">
+    <p>edit-job.html.twig</p>
+</div>
+
+{% else %}
+    <p>Zugriff verweigert.</p>
+{% endif %}
+
+{% endblock %}
+
