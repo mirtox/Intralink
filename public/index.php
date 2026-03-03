@@ -153,8 +153,6 @@ $showModal  = $cookieOk ? ($_GET['show_modal'] ?? '') : '';
 $internalBtn = $_GET['internal_btn'] ?? '';
 $adminBtn = $_POST['adminBtn'] ?? "";
 
-echo $adminBtn;
-
 $templateVars = [
     'username'        => $username,
     'user_data'       => $user_data,
@@ -260,6 +258,12 @@ switch ($page) {
         
         if($adminBtn == "btn-edit-job"){
             echo $twig->render('edit.html.twig', $templateVars);
+        } else if ($adminBtn == "btn-gruppe"){
+            echo $twig->render('gruppe.html.twig', $templateVars);
+        } else if ($adminBtn == "btn-block") {
+            echo $twig->render('block.html.twig', $templateVars);
+        } else if ($adminBtn == "btn-filter") {
+            echo $twig->render('block.html.twig', $templateVars);
         } else {
             echo $twig->render('admin.html.twig', $templateVars);
         }
