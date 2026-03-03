@@ -5,19 +5,32 @@
 
 {# Seiteninhalt #}
 {% block content %}
+	{% set jobs = user_jobs is iterable and user_jobs[0] is defined 
+    ? user_jobs 
+    : [ user_jobs ] 
+%}
 
-<form method="get" action="#">
+<form id="bewerbForm" method="get" action="#">
   <input type="hidden" name="page" value="bewerbungen">
   <div class="application-messages">
     <h4>Neue Bewerbung hinzufügen:</h4>
     <div class="employer-form">
-      <label for="name">Stellenbezeichnung:</label>
-      <input type="text" id="name" name="name" required>  
-      <label for="website">Datum:</label>
-      <input type="text" id="website" name="website" required>
+      <input type="hidden" id="userid" name="userid" value={{user_rights.id}}>
+      <label for="angenommen">Angenommen:</label>
+      <select id="angenommen" name="angenommen">
+        <option value="0" selected>Nein</option>
+        <option value="1">Ja</option>
+      </select>
+      <label for="abgelehnt">Abgelehnt:</label>
+      <select id="abgelehnt" name="abgelehnt">
+        <option value="0" selected>Nein</option>
+        <option value="1">Ja</option>
+      </select>
       <label for="employer">Arbeitgeber:</label>
-      <input type="text" id="employer" name="employer" required>
-      <button type="submit" class="btn btn-primary mt-3" name="internal_btn" value="btn_add_jobportal">Bewerbung hinzufügen</button>
+      <select id="employer" name="employer" required>
+        <option value="{{user_jobs[0].employer_ID}}" selected>{{user_jobs[0].firma}}</option>
+      </select>
+      <button type="submit" class="btn btn-primary mt-3" id="internal_btn" name="internal_btn" value="btn_new_bewerbung">Bewerbung hinzufügen</button>
     </div>
   </div>
 </form>
