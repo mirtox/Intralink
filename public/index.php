@@ -153,8 +153,6 @@ $showModal  = $cookieOk ? ($_GET['show_modal'] ?? '') : '';
 $internalBtn = $_GET['internal_btn'] ?? '';
 $adminBtn = $_POST['adminBtn'] ?? "";
 
-echo $adminBtn;
-
 $templateVars = [
     'username'        => $username,
     'user_data'       => $user_data,
@@ -259,7 +257,9 @@ switch ($page) {
     case 'admin':
         
         if($adminBtn == "btn-edit-job"){
-            echo $twig->render('edit.html.twig', $templateVars);
+            echo $twig->render('edit-job.html.twig', $templateVars);
+        } else if($adminBtn == "btn-edit-employer"){
+            echo $twig->render('edit-employer.html.twig', $templateVars);
         } else {
             echo $twig->render('admin.html.twig', $templateVars);
         }
