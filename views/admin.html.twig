@@ -17,16 +17,18 @@
 
 <div class="container mt-5">
     <div class="dashboard">
-        <button class="card"><img src="{{ base_path }}/img/block.png"
-                 alt="Logo"
-                 class="logo me-2"> Blockieren 
-                 </button>
-        <button class="card"><img src="{{ base_path }}/img/gruppe.png"
-                 alt="Logo"
-                 class="logo me-2"> Gruppenemail </button>
-        <button class="card"><img src="{{ base_path }}/img/filter.png"
-                 alt="Logo"
-                 class="logo me-2"> Filter </button>
+        <form method="POST" action=>
+            <button type="submit" class="card" value="btn-block"><img src="{{ base_path }}/img/block.png"
+                    alt="Logo"
+                    class="logo me-2"> Blockieren 
+                    </button>
+            <button type="submit" class="card" value="btn-gruppe"><img src="{{ base_path }}/img/gruppe.png"
+                    alt="Logo"
+                    class="logo me-2"> Gruppenemail </button>
+            <button type="submit" class="card" value="btn-filter"><img src="{{ base_path }}/img/filter.png"
+                    alt="Logo"
+                    class="logo me-2"> Filter </button>
+        </form>
     </div>
 </div>
 
