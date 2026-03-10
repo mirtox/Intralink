@@ -248,15 +248,20 @@ switch ($page) {
     
     case 'admin':
         
-        if($adminBtn == "btn-edit-job"){
-            $templateVars['jobportale'] = getJobportale($pdo); // Funktion zum Laden der Jobportaleübersicht
-            echo $twig->render('edit-job.html.twig', $templateVars);
+        if ($adminBtn == "btn-gruppe"){
+            echo $twig->render('gruppe.html.twig', $templateVars);
+        } else if ($adminBtn == "btn-block") {
+            echo $twig->render('block.html.twig', $templateVars);
+        } else if ($adminBtn == "btn-filter") {
+            echo $twig->render('filter.html.twig', $templateVars);
         } else if($adminBtn == "btn-edit-employer"){
             $templateVars['employers'] = getEmployers($pdo); // Funktion zum Laden der Arbeitgeberübersicht
             echo $twig->render('edit-employer.html.twig', $templateVars);
+        } else if ($adminBtn == "btn-edit-job") {
+            echo $twig->render('edit-job.html.twig', $templateVars);
         } else {
             echo $twig->render('admin.html.twig', $templateVars);
-        }
+        } 
 
         break;
         
@@ -286,7 +291,7 @@ function getBranchen(PDO $pdo): array {
     $stmt = $pdo->prepare("SELECT * FROM Branche");
     $stmt->execute();
     $branchen = $stmt->fetchAll(PDO::FETCH_ASSOC) ?? [];
-    
+
     return $branchen;
 }
 

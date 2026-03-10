@@ -31,15 +31,19 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             // === MFA prüfen, wenn aktiv (Umschreiben ob MFA aktiv oder nicht)
             if ($user['MFA'] == 1) {
-                $ga = new PHPGangsta_GoogleAuthenticator();
-                $qrCodeUrl = $ga->getQRCodeGoogleUrl('AuthCode', $secret);
 
-                if (!$ga->verifyCode($user['mfatoken'], $mfaInput, 1)) {
-                    // ➡️ zurück zur Loginseite mit MFA-Fehler
-                    header("Location: {$basePath}/index.php?page=home&show_modal=login&error=mfa");
+                if (empty($mfaInput)) {
+                    header("Location: {$basePath}/index.php?page=home&show_modal=login&error=mfa_required");
                     exit;
                 }
-            } 
+
+                $ga = new PHPGangsta_GoogleAuthenticator();
+
+                if ($ga->verifyCode($user['mfatoken'], $mfaInput, 1)) {
+                    header("Location: {$basePath}/index.php?page=home&show_modal=login&error=mfa_wrong");
+                    exit;
+                }
+}
 
             // ✅ Login erfolgreich – Session und Cookies setzen
             $_SESSION['userid'] = $user['ukey'];
