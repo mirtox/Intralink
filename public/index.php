@@ -233,23 +233,15 @@ switch ($page) {
             saveJobportal($pdo); // Funktion zum Speichern des Arbeitgebers
             $templateVarts['internal_btn'] = 'btn_jobportal_ubersicht'; 
         }
-        
-        if($internalBtn == "btn_new_employer"){
-            $templateVars['branchen'] = getBranchen($pdo); // Branchen aus der DB holen
-        }
 
         if($internalBtn == "btn_new_bewerbung"){
             saveBewerbung($pdo); // Bewerbung hinzufügen
             $templateVars['internal_btn'] = 'btn_job_application';
         }
-        
-       
+         
+        $templateVars['branchen'] = getBranchen($pdo); // Branchen aus der DB holen
         $templateVars['employers'] = getEmployers($pdo); // Funktion zum Laden der Arbeitgeberübersicht
-        
-
-       
         $templateVars['jobportale'] = getJobportale($pdo); // Funktion zum Laden der Jobportaleübersicht
-        
         
         echo $twig->render('bewerbungen.html.twig', $templateVars);
         break;
@@ -257,8 +249,10 @@ switch ($page) {
     case 'admin':
         
         if($adminBtn == "btn-edit-job"){
+            $templateVars['jobportale'] = getJobportale($pdo); // Funktion zum Laden der Jobportaleübersicht
             echo $twig->render('edit-job.html.twig', $templateVars);
         } else if($adminBtn == "btn-edit-employer"){
+            $templateVars['employers'] = getEmployers($pdo); // Funktion zum Laden der Arbeitgeberübersicht
             echo $twig->render('edit-employer.html.twig', $templateVars);
         } else {
             echo $twig->render('admin.html.twig', $templateVars);
@@ -286,6 +280,14 @@ function  getJobportale($pdo){
     $jobportale = $stmt->fetchAll(PDO::FETCH_ASSOC);
     
     return $jobportale ?? [];
+}
+
+function getBranchen(PDO $pdo): array {
+    $stmt = $pdo->prepare("SELECT * FROM Branche");
+    $stmt->execute();
+    $branchen = $stmt->fetchAll(PDO::FETCH_ASSOC) ?? [];
+    
+    return $branchen;
 }
 
 function saveJobportal(PDO $pdo) {
@@ -367,12 +369,3 @@ function saveBewerbung(PDO $pdo)
     $stmt->execute($application_data);
 }
 
-function getBranchen(PDO $pdo): array {
-    
-    $stmt = $pdo->prepare("SELECT Branche FROM Branche");
-    $stmt->execute();
-
-    $branchen = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
-
-    return array_column($branchen, 'Branche');
-}

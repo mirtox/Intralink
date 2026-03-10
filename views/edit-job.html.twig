@@ -15,8 +15,14 @@
 
 {% if user_data.Rechte_alg == 6 %}
 
-<div class="container mt-5">
-    <p>edit-job.html.twig</p>
+<div class="application-messages">
+    <h1>Jobportale editieren</h1>
+
+    <ul>
+      {% for portal in jobportale %}
+          <a href="?page=portaledit&id={{ portal.1 }}"><li>{{ portal.name }}</li></a>
+      {% endfor %}
+    </ul>
 </div>
 
 {% else %}
