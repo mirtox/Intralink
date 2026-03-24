@@ -275,8 +275,21 @@ switch ($page) {
             $templateVars['employers'] = getEmployers($pdo); // Funktion zum Laden der Arbeitgeberübersicht
             echo $twig->render('edit-employer.html.twig', $templateVars);
         } else {
-            $templateVars['id_employer'] = $_GET['id'] ?? null;
+           // $templateVars['id_employer'] = $_GET['id'] ?? null;
             echo $twig->render('editspecemployer.html.twig', $templateVars);
+        }
+
+        break;
+
+    case 'editspecportal':
+      
+        if ($internalBtn == "btn_update_portal"){
+            updatePortal($pdo);
+            $templateVars['jobportale'] = getJobportale($pdo); // Funktion zum Laden der Arbeitgeberübersicht
+            echo $twig->render('edit-job.html.twig', $templateVars);
+        } else {
+            //$templateVars['id_portal'] = $_GET['id'] ?? null;
+            echo $twig->render('editspecportal.html.twig', $templateVars);
         }
 
         break;
@@ -334,6 +347,26 @@ function updateEmployer(PDO $pdo){
 
 }
 
+function updatePortal(PDO $pdo){
+      
+    // Volles Statement
+    $obj_data = [  
+        'id'           => $_GET['id'],
+        'name'         => $_GET['name'] ?? '',
+        'website'      => $_GET['website'] ?? ''
+    ]; 
+
+    $stmt = $pdo->prepare("
+    UPDATE jobportale 
+    SET 
+        name = :name,
+        website = :website
+    WHERE id = :id
+    ");
+
+    $stmt->execute($obj_data);
+
+}
 function  getJobportale($pdo){
     $stmt = $pdo->prepare("SELECT * FROM jobportale");
     $stmt->execute();
