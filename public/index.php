@@ -67,9 +67,7 @@ $pdo = getDBConnection();
 // === [6] Benutzerdaten (falls eingeloggt) ===================
 function getUserData($userid, PDO $pdo): array {
     if (!$userid) return [];
-    $stmt = $pdo->prepare("SELECT users.*, ProgrammierSprachen.Sprachen AS Sprachen_name FROM users
-        LEFT JOIN ProgrammierSprachen ON users.ProgSprache = ProgrammierSprachen.id
-        WHERE users.ukey = ?");
+    $stmt = $pdo->prepare("SELECT users.*, ProgrammierSprachen.Sprachen AS Sprachen_name FROM users LEFT JOIN ProgrammierSprachen ON users.ProgSprache = ProgrammierSprachen.id WHERE users.ukey = ?");
     $stmt->execute([$userid]);
     return $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
 }
@@ -147,7 +145,7 @@ $user_data  = $userid ? getUserData($userid, $pdo) : [];
 $user_visibility = $userid ? getUserRights($userid, $pdo) : [];
 $user_applications = $userid ? getUserApplications($userid, $pdo) : [];
 $messages   = getChatMessages($pdo);
-$page       = $_GET['page'] ?? 'home';
+//$page       = $_GET['page'] ?? 'home';
 $cookieOk   = ($_COOKIE['cookieConsent'] ?? '') === 'accepted';
 $showModal  = $cookieOk ? ($_GET['show_modal'] ?? '') : '';
 $internalBtn = $_GET['internal_btn'] ?? '';
@@ -166,6 +164,11 @@ $templateVars = [
     'id'              => $_GET['id'] ?? null,
     // 'base_path' brauchen wir hier **nicht** mehr, weil wir es als Global registriert haben
 ];
+
+$templateVars['branchen'] = getBranchen($pdo); // Branchen aus der DB holen
+$templateVars['employers'] = getEmployers($pdo); // Funktion zum Laden der Arbeitgeberübersicht
+$templateVars['jobportale'] = getJobportale($pdo); // Funktion zum Laden der Jobportaleübersicht
+   
 
 // === [11] Routing (Page-Parameter) ===========================
 switch ($page) {
@@ -265,6 +268,19 @@ switch ($page) {
 
         break;
         
+    case 'editspecemployer':
+      
+        if ($internalBtn == "btn_update_employer"){
+            updateEmployer($pdo);
+            $templateVars['employers'] = getEmployers($pdo); // Funktion zum Laden der Arbeitgeberübersicht
+            echo $twig->render('edit-employer.html.twig', $templateVars);
+        } else {
+            $templateVars['id_employer'] = $_GET['id'] ?? null;
+            echo $twig->render('editspecemployer.html.twig', $templateVars);
+        }
+
+        break;
+
     default:
         // Unbekannte Seite → Home
         echo $twig->render('home.html.twig', $templateVars);
@@ -277,6 +293,45 @@ function getEmployers(PDO $pdo): array {
     $employers = $stmt->fetchAll(PDO::FETCH_ASSOC) ?? [];
     //var_dump($employers );
     return $employers;
+}
+
+function updateEmployer(PDO $pdo){
+      
+    // Volles Statement
+    $obj_data = [  
+        'id'           => $_GET['id'],
+        'firma'        => $_GET['firma'] ?? '',
+        'branche'      => $_GET['branche'] ?? '',
+        'adresse'      => $_GET['adresse'] ?? '',
+        'plz'          => $_GET['plz'] ?? '',
+        'ort'          => $_GET['ort'] ?? '',
+        'emailallg'    => $_GET['emailallg'] ?? '',
+        'emailhr'      => $_GET['emailhr'] ?? '',
+        'emaillit'     => $_GET['emaillit'] ?? '',
+        'telefon'      => $_GET['telefon'] ?? '',
+        'website'      => $_GET['website'] ?? '',
+        'sichtbarkeit' => $_GET['sichtbarkeit'] ?? ''
+    ]; 
+
+    $stmt = $pdo->prepare("
+    UPDATE employers 
+    SET 
+        firma = :firma,
+        branche = :branche,
+        adresse = :adresse,
+        plz = :plz,
+        ort = :ort,
+        emailallg = :emailallg,
+        emailhr = :emailhr,
+        emaillit = :emaillit,
+        telefon = :telefon,
+        website = :website,
+        sichtbarkeit = :sichtbarkeit
+    WHERE id = :id
+    ");
+
+    $stmt->execute($obj_data);
+
 }
 
 function  getJobportale($pdo){
@@ -326,27 +381,13 @@ function saveEmployer(PDO $pdo) {
     ];
 
 
-    // Nicht für das volle Statement
-    $obj_data2 = [  
-        'firma'        => $_GET['firma'] ?? '',
-        'emailallg'    => $_GET['emailallg'] ?? '',
-        'emailhr'      => $_GET['emailhr'] ?? '',
-        'emaillit'     => $_GET['emaillit'] ?? '',
-        'telefon'      => $_GET['telefon'] ?? '',
-        'website'      => $_GET['website'] ?? '',
-     ];
+   
 
     // Volles Statement 
     $stmt = $pdo->prepare("
         INSERT INTO employers (firma, branche, adresse, plz, ort, emailallg, emailhr, emaillit, telefon, website, sichtbarkeit)
         VALUES (:firma, :branche, :adresse, :plz, :ort, :emailallg, :emailhr, :emaillit, :telefon, :website, :sichtbarkeit)");
-    /*
-    $stmt = $pdo->prepare("
-        INSERT INTO employers 
-            (Firmennamen, EmailAlg, EmailHR, EmailITL, Telefon, WebURL)
-        VALUES 
-            (:firma, :emailallg, :emailhr, :emaillit, :telefon, :website)");
-            */
+   
     $stmt->execute($obj_data);
 
 }
