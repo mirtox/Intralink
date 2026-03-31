@@ -70,7 +70,7 @@ INSERT INTO `Branche` (`id`, `Branche`) VALUES
 (8, 'Finanzdienstleistungen'),
 (9, 'Gastronomie'),
 (10, 'Gesundheitswesen'),
-(11, 'Großhandel'),
+(11, 'Grosshandel'),
 (12, 'Informationstechnologie'),
 (13, 'Landwirtschaft'),
 (14, 'Logistik'),

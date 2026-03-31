@@ -69,9 +69,7 @@ $pdo = getDBConnection();
 // === [6] Benutzerdaten (falls eingeloggt) ===================
 function getUserData($userid, PDO $pdo): array {
     if (!$userid) return [];
-    $stmt = $pdo->prepare("SELECT users.*, ProgrammierSprachen.Sprachen AS Sprachen_name FROM users
-        LEFT JOIN ProgrammierSprachen ON users.ProgSprache = ProgrammierSprachen.id
-        WHERE users.ukey = ?");
+    $stmt = $pdo->prepare("SELECT users.*, ProgrammierSprachen.Sprachen AS Sprachen_name FROM users LEFT JOIN ProgrammierSprachen ON users.ProgSprache = ProgrammierSprachen.id WHERE users.ukey = ?");
     $stmt->execute([$userid]);
     return $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
 }
@@ -106,25 +104,8 @@ function getChatMessages(PDO $pdo): array {
     return $messages;
 }
 
-// === [8] Userrechte laden =============================
-function getUserRights($userid, PDO $pdo): array {
-    if (!$userid) return [];
-    $stmt = $pdo->prepare("
-        SELECT 
-            sg.*, 
-            ag.*
-        FROM RechtSG AS sg
-        JOIN RechtAllgemein AS ag ON ag.id = sg.id
-        WHERE sg.id = ?
-    ");
-    $stmt->execute([$userid]);
-    return $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
-}
-
-// === [9] Bewerbungen laden =============================
-function getUserApplications($userid, PDO $pdo): array {
-    if (!$userid) return [];
-
+// === [8] alle Bewerbungen laden =============================
+function getAllApplications(PDO $pdo): array {
     $stmt = $pdo->prepare("
         SELECT 
             p.user_id,
@@ -132,24 +113,29 @@ function getUserApplications($userid, PDO $pdo): array {
             p.Angenommen,
             p.Abgelehnt,
             p.Bewerbungen,
+            d.ResponseDate,
+            d.ApplicationDate,
+            u.username,
             e.firma,
             r.Recht
         FROM Praktika p
-        INNER JOIN employers e ON e.id = p.employer_ID
-        INNER JOIN RechtSG r ON r.id = p.user_id
-        WHERE p.user_id = ?
+        LEFT JOIN employers e ON e.id = p.employer_ID
+        LEFT JOIN users u ON u.ukey = p.user_id
+        LEFT JOIN RechtSG r ON r.id = u.Rechte_sg
+        LEFT JOIN PraktikaAblehnung a ON a.PA_id = p.Abgelehnt
+        LEFT JOIN Datum d ON d.id = p.Bewerbungsdatum
     ");
 
-    $stmt->execute([$userid]);
+    $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
-// === [10] Template-Daten zusammenstellen ===================
+// === [9] Template-Daten zusammenstellen ===================
 $user_data  = $userid ? getUserData($userid, $pdo) : [];
-$user_visibility = $userid ? getUserRights($userid, $pdo) : [];
-$user_applications = $userid ? getUserApplications($userid, $pdo) : [];
+$all_applications = getAllApplications($pdo);
+$application_employers = getEmployers($pdo);
 $messages   = getChatMessages($pdo);
-$page       = $_GET['page'] ?? 'home';
+//$page       = $_GET['page'] ?? 'home';
 $cookieOk   = ($_COOKIE['cookieConsent'] ?? '') === 'accepted';
 $showModal  = $cookieOk ? ($_GET['show_modal'] ?? '') : '';
 $internalBtn = $_GET['internal_btn'] ?? '';
@@ -158,8 +144,8 @@ $adminBtn = $_POST['adminBtn'] ?? $_GET['adminBtn'] ?? '';
 $templateVars = [
     'username'        => $username,
     'user_data'       => $user_data,
-    'user_rights'     => $user_visibility,
-    'user_jobs'       => $user_applications,
+    'user_jobs'       => $all_applications,
+    'employers'       => $application_employers,
     'messages'        => $messages,
     'current_user_id' => $userid,
     'announcements'   => [],          // falls Du Ankündigungen laden willst
@@ -168,6 +154,12 @@ $templateVars = [
     'id'              => $_GET['id'] ?? null,
     // 'base_path' brauchen wir hier **nicht** mehr, weil wir es als Global registriert haben
 ];
+
+// === [10] Routing (Page-Parameter) ===========================
+$templateVars['branchen'] = getBranchen($pdo); // Branchen aus der DB holen
+$templateVars['employers'] = getEmployers($pdo); // Funktion zum Laden der Arbeitgeberübersicht
+$templateVars['jobportale'] = getJobportale($pdo); // Funktion zum Laden der Jobportaleübersicht
+   
 
 // === [11] Routing (Page-Parameter) ===========================
 switch ($page) {
@@ -190,11 +182,6 @@ switch ($page) {
     // NEU: Stundenplan
     case 'schedule':
         echo $twig->render('schedule.html.twig', $templateVars);
-        break;
-
-     // NEU: Bewerbungen
-    case 'dashboard':
-        echo $twig->render('dashboard.html.twig', $templateVars);
         break;
 
     // NEU: Hausaufgaben
@@ -281,6 +268,38 @@ switch ($page) {
 
         break;
         
+    case 'editspecemployer':
+      
+        if ($internalBtn == "btn_update_employer"){
+            updateEmployer($pdo);
+            $templateVars['employers'] = getEmployers($pdo); // Funktion zum Laden der Arbeitgeberübersicht
+            echo $twig->render('edit-employer.html.twig', $templateVars);
+        } else if ($internalBtn == "btn_delete_employer") {
+            deleteEmployer($pdo, $_GET['id']);
+            $templateVars['employers'] = getEmployers($pdo); // Funktion zum Laden der Arbeitgeberübersicht
+            echo $twig->render('edit-employer.html.twig', $templateVars);   
+        } else {    
+            echo $twig->render('editspecemployer.html.twig', $templateVars);
+        }
+
+        break;
+
+    case 'editspecportal':
+      
+        if ($internalBtn == "btn_update_portal"){
+            updatePortal($pdo);
+            $templateVars['jobportale'] = getJobportale($pdo); // Funktion zum Laden der Arbeitgeberübersicht
+            echo $twig->render('edit-job.html.twig', $templateVars);
+        } else if ($internalBtn == "btn_delete_portal") {
+            deletePortal($pdo, $_GET['id']);
+            $templateVars['jobportale'] = getJobportale($pdo); // Funktion zum Laden der Arbeitgeberübersicht
+            echo $twig->render('edit-job.html.twig', $templateVars);
+        } else {
+            //$templateVars['id_portal'] = $_GET['id'] ?? null;
+            echo $twig->render('editspecportal.html.twig', $templateVars);
+        } 
+        break;
+
     default:
         // Unbekannte Seite → Home
         echo $twig->render('home.html.twig', $templateVars);
@@ -295,6 +314,75 @@ function getEmployers(PDO $pdo): array {
     return $employers;
 }
 
+function updateEmployer(PDO $pdo){
+      
+    // Volles Statement
+    $obj_data = [  
+        'id'           => $_GET['id'],
+        'firma'        => $_GET['firma'] ?? '',
+        'branche'      => $_GET['branche'] ?? '',
+        'adresse'      => $_GET['adresse'] ?? '',
+        'plz'          => $_GET['plz'] ?? '',
+        'ort'          => $_GET['ort'] ?? '',
+        'emailallg'    => $_GET['emailallg'] ?? '',
+        'emailhr'      => $_GET['emailhr'] ?? '',
+        'emaillit'     => $_GET['emaillit'] ?? '',
+        'telefon'      => $_GET['telefon'] ?? '',
+        'website'      => $_GET['website'] ?? '',
+        'sichtbarkeit' => $_GET['sichtbarkeit'] ?? ''
+    ]; 
+
+    $stmt = $pdo->prepare("
+    UPDATE employers 
+    SET 
+        firma = :firma,
+        branche = :branche,
+        adresse = :adresse,
+        plz = :plz,
+        ort = :ort,
+        emailallg = :emailallg,
+        emailhr = :emailhr,
+        emaillit = :emaillit,
+        telefon = :telefon,
+        website = :website,
+        sichtbarkeit = :sichtbarkeit
+    WHERE id = :id
+    ");
+
+    $stmt->execute($obj_data);
+
+}
+
+function deletePortal(PDO $pdo, $id){
+    $stmt = $pdo->prepare("DELETE FROM jobportale WHERE id = ?");
+    $stmt->execute([$id]);  
+}
+
+function deleteEmployer($pdo, $id){
+    $stmt = $pdo->prepare("DELETE FROM employers WHERE id = ?");
+    $stmt->execute([$id]);
+}
+
+function updatePortal(PDO $pdo){
+      
+    // Volles Statement
+    $obj_data = [  
+        'id'           => $_GET['id'],
+        'name'         => $_GET['name'] ?? '',
+        'website'      => $_GET['website'] ?? ''
+    ]; 
+
+    $stmt = $pdo->prepare("
+    UPDATE jobportale 
+    SET 
+        name = :name,
+        website = :website
+    WHERE id = :id
+    ");
+
+    $stmt->execute($obj_data);
+
+}
 function  getJobportale($pdo){
     $stmt = $pdo->prepare("SELECT * FROM jobportale");
     $stmt->execute();
@@ -334,27 +422,13 @@ function saveEmployer(PDO $pdo) {
     ];
 
 
-    // Nicht für das volle Statement
-    $obj_data2 = [  
-        'firma'        => $_GET['firma'] ?? '',
-        'emailallg'    => $_GET['emailallg'] ?? '',
-        'emailhr'      => $_GET['emailhr'] ?? '',
-        'emaillit'     => $_GET['emaillit'] ?? '',
-        'telefon'      => $_GET['telefon'] ?? '',
-        'website'      => $_GET['website'] ?? '',
-     ];
+   
 
     // Volles Statement 
     $stmt = $pdo->prepare("
         INSERT INTO employers (firma, branche, adresse, plz, ort, emailallg, emailhr, emaillit, telefon, website, sichtbarkeit)
         VALUES (:firma, :branche, :adresse, :plz, :ort, :emailallg, :emailhr, :emaillit, :telefon, :website, :sichtbarkeit)");
-    /*
-    $stmt = $pdo->prepare("
-        INSERT INTO employers 
-            (Firmennamen, EmailAlg, EmailHR, EmailITL, Telefon, WebURL)
-        VALUES 
-            (:firma, :emailallg, :emailhr, :emaillit, :telefon, :website)");
-            */
+   
     $stmt->execute($obj_data);
 
 }
@@ -364,19 +438,40 @@ function saveBewerbung(PDO $pdo)
     $employer_id = !empty($_GET['employer']) ? (int)$_GET['employer'] : null;
     $user_id = !empty($_GET['userid']) ? (int)$_GET['userid'] : null;
 
+    $date_data = [
+        'current' => date('Y/m/d'),
+        'application' => $_GET['application'] ?? 0,
+        'response' => $_GET['response'] ?? 0
+    ];
+
+    $stmt1 = $pdo->prepare("
+        INSERT INTO Datum
+            (CurrentDate, ApplicationDate, ResponseDate)
+        VALUES
+            (:current, :application, :response)
+    ");
+
+    $stmt1->execute($date_data);
+
+    $stmt2 = $pdo->prepare("SELECT id FROM Datum ORDER BY id DESC LIMIT 1");
+    $stmt2->execute();
+    $row = $stmt2->fetch(PDO::FETCH_ASSOC);
+    $applicationDateId = $row ? $row['id'] : null;
+
     $application_data = [
         'arbeitgeber' => $employer_id,
         'user'        => $user_id,
         'angenommen'  => (int)($_GET['angenommen'] ?? 0),
         'abgelehnt'   => (int)($_GET['abgelehnt'] ?? 0),
-        'bewerbungen' => 1
+        'bewerbungen' => 1,
+        'bewerbungsdatum' => $applicationDateId
     ];
 
     $stmt = $pdo->prepare("
         INSERT INTO Praktika
-            (employer_ID, user_id, Angenommen, Abgelehnt, Bewerbungen)
+            (employer_ID, user_id, Angenommen, Abgelehnt, Bewerbungen, Bewerbungsdatum)
         VALUES
-            (:arbeitgeber, :user, :angenommen, :abgelehnt, :bewerbungen)
+            (:arbeitgeber, :user, :angenommen, :abgelehnt, :bewerbungen, :bewerbungsdatum)
     ");
 
     $stmt->execute($application_data);

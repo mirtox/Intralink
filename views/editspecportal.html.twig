@@ -1,0 +1,36 @@
+{% extends "layout.html.twig" %}
+
+{# Seitentitel setzen #}
+{% block title %}
+  <title>Arbeitgeber – Intralink Chat Olten</title>
+{% endblock %}
+
+{# Seiteninhalt #}
+{% block content %}
+  
+  {% set portal = jobportale|filter(f => f.id == id)|first %}
+
+  {% if portal %}
+ 
+    <form method="get" action="">
+      <input type="hidden" name="id" value="{{ id }}">
+      <input type="hidden" name="page" value="editspecportal">
+      <div class="application-messages">
+        <h4>Jobportal bearbeiten:</h4>
+        <div class="employer-form">
+          <label for="name">Name:</label>
+          <input type="text" id="name" name="name" value="{{ portal.name }}" required>  
+          <label for="website">Website:</label>
+          <input type="text" id="website" name="website" value="{{ portal.website }}" required>
+          <button type="submit" name="internal_btn" value="btn_update_portal">Änderung speichern</button>
+          <button type="submit" name="internal_btn" value="btn_delete_portal" onclick="return confirm('Sind Sie sicher, dass Sie dieses Jobportal löschen möchten?');">Jobportal löschen</button>
+        </div>
+      </div>
+    </form>
+
+  {% else %}
+    <p>404 - Firma nicht gefunden</p>
+  {% endif %}
+{% endblock %}
+
+  
