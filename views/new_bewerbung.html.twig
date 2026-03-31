@@ -9,13 +9,12 @@
     ? user_jobs 
     : [ user_jobs ] 
 %}
-
 <form id="bewerbForm" method="get" action="#">
   <input type="hidden" name="page" value="bewerbungen">
   <div class="application-messages">
     <h4>Neue Bewerbung hinzufügen:</h4>
     <div class="employer-form">
-      <input type="hidden" id="userid" name="userid" value={{user_rights.id}}>
+      <input type="hidden" id="userid" name="userid" value={{current_user_id}}>
       <label for="angenommen">Angenommen:</label>
       <select id="angenommen" name="angenommen">
         <option value="0" selected>Nein</option>
@@ -23,13 +22,22 @@
       </select>
       <label for="abgelehnt">Abgelehnt:</label>
       <select id="abgelehnt" name="abgelehnt">
-        <option value="0" selected>Nein</option>
-        <option value="1">Ja</option>
+        <option value="1" selected>Offen</option>
+        <option value="2">Ja</option>
+        <option value="3">Nein</option>
       </select>
       <label for="employer">Arbeitgeber:</label>
       <select id="employer" name="employer" required>
-        <option value="{{user_jobs[0].employer_ID}}" selected>{{user_jobs[0].firma}}</option>
+        {% for emp in employers %}
+        <option value="{{ emp.id }}">
+            {{ emp.firma }}
+        </option>
+        {% endfor %}
       </select>
+      <label for="applicationDate">Bewerbt am:</label>
+      <input name="application" type="date"/>
+      <label for="responseDate">Geantwortet am:</label>
+      <input name="response" type="date"/>
       <button type="submit" class="btn btn-primary mt-3" id="internal_btn" name="internal_btn" value="btn_new_bewerbung">Bewerbung hinzufügen</button>
     </div>
   </div>

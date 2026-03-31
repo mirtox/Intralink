@@ -102,25 +102,8 @@ function getChatMessages(PDO $pdo): array {
     return $messages;
 }
 
-// === [8] Userrechte laden =============================
-function getUserRights($userid, PDO $pdo): array {
-    if (!$userid) return [];
-    $stmt = $pdo->prepare("
-        SELECT 
-            sg.*, 
-            ag.*
-        FROM RechtSG AS sg
-        JOIN RechtAllgemein AS ag ON ag.id = sg.id
-        WHERE sg.id = ?
-    ");
-    $stmt->execute([$userid]);
-    return $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
-}
-
-// === [9] Bewerbungen laden =============================
-function getUserApplications($userid, PDO $pdo): array {
-    if (!$userid) return [];
-
+// === [8] alle Bewerbungen laden =============================
+function getAllApplications(PDO $pdo): array {
     $stmt = $pdo->prepare("
         SELECT 
             p.user_id,
@@ -128,22 +111,27 @@ function getUserApplications($userid, PDO $pdo): array {
             p.Angenommen,
             p.Abgelehnt,
             p.Bewerbungen,
+            d.ResponseDate,
+            d.ApplicationDate,
+            u.username,
             e.firma,
             r.Recht
         FROM Praktika p
-        INNER JOIN employers e ON e.id = p.employer_ID
-        INNER JOIN RechtSG r ON r.id = p.user_id
-        WHERE p.user_id = ?
+        LEFT JOIN employers e ON e.id = p.employer_ID
+        LEFT JOIN users u ON u.ukey = p.user_id
+        LEFT JOIN RechtSG r ON r.id = u.Rechte_sg
+        LEFT JOIN PraktikaAblehnung a ON a.PA_id = p.Abgelehnt
+        LEFT JOIN Datum d ON d.id = p.Bewerbungsdatum
     ");
 
-    $stmt->execute([$userid]);
+    $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
-// === [10] Template-Daten zusammenstellen ===================
+// === [9] Template-Daten zusammenstellen ===================
 $user_data  = $userid ? getUserData($userid, $pdo) : [];
-$user_visibility = $userid ? getUserRights($userid, $pdo) : [];
-$user_applications = $userid ? getUserApplications($userid, $pdo) : [];
+$all_applications = getAllApplications($pdo);
+$application_employers = getEmployers($pdo);
 $messages   = getChatMessages($pdo);
 //$page       = $_GET['page'] ?? 'home';
 $cookieOk   = ($_COOKIE['cookieConsent'] ?? '') === 'accepted';
@@ -154,8 +142,8 @@ $adminBtn = $_POST['adminBtn'] ?? "";
 $templateVars = [
     'username'        => $username,
     'user_data'       => $user_data,
-    'user_rights'     => $user_visibility,
-    'user_jobs'       => $user_applications,
+    'user_jobs'       => $all_applications,
+    'employers'       => $application_employers,
     'messages'        => $messages,
     'current_user_id' => $userid,
     'announcements'   => [],          // falls Du Ankündigungen laden willst
@@ -165,6 +153,7 @@ $templateVars = [
     // 'base_path' brauchen wir hier **nicht** mehr, weil wir es als Global registriert haben
 ];
 
+// === [10] Routing (Page-Parameter) ===========================
 $templateVars['branchen'] = getBranchen($pdo); // Branchen aus der DB holen
 $templateVars['employers'] = getEmployers($pdo); // Funktion zum Laden der Arbeitgeberübersicht
 $templateVars['jobportale'] = getJobportale($pdo); // Funktion zum Laden der Jobportaleübersicht
@@ -191,11 +180,6 @@ switch ($page) {
     // NEU: Stundenplan
     case 'schedule':
         echo $twig->render('schedule.html.twig', $templateVars);
-        break;
-
-     // NEU: Bewerbungen
-    case 'dashboard':
-        echo $twig->render('dashboard.html.twig', $templateVars);
         break;
 
     // NEU: Hausaufgaben
@@ -430,19 +414,40 @@ function saveBewerbung(PDO $pdo)
     $employer_id = !empty($_GET['employer']) ? (int)$_GET['employer'] : null;
     $user_id = !empty($_GET['userid']) ? (int)$_GET['userid'] : null;
 
+    $date_data = [
+        'current' => date('Y/m/d'),
+        'application' => $_GET['application'] ?? 0,
+        'response' => $_GET['response'] ?? 0
+    ];
+
+    $stmt1 = $pdo->prepare("
+        INSERT INTO Datum
+            (CurrentDate, ApplicationDate, ResponseDate)
+        VALUES
+            (:current, :application, :response)
+    ");
+
+    $stmt1->execute($date_data);
+
+    $stmt2 = $pdo->prepare("SELECT id FROM Datum ORDER BY id DESC LIMIT 1");
+    $stmt2->execute();
+    $row = $stmt2->fetch(PDO::FETCH_ASSOC);
+    $applicationDateId = $row ? $row['id'] : null;
+
     $application_data = [
         'arbeitgeber' => $employer_id,
         'user'        => $user_id,
         'angenommen'  => (int)($_GET['angenommen'] ?? 0),
         'abgelehnt'   => (int)($_GET['abgelehnt'] ?? 0),
-        'bewerbungen' => 1
+        'bewerbungen' => 1,
+        'bewerbungsdatum' => $applicationDateId
     ];
 
     $stmt = $pdo->prepare("
         INSERT INTO Praktika
-            (employer_ID, user_id, Angenommen, Abgelehnt, Bewerbungen)
+            (employer_ID, user_id, Angenommen, Abgelehnt, Bewerbungen, Bewerbungsdatum)
         VALUES
-            (:arbeitgeber, :user, :angenommen, :abgelehnt, :bewerbungen)
+            (:arbeitgeber, :user, :angenommen, :abgelehnt, :bewerbungen, :bewerbungsdatum)
     ");
 
     $stmt->execute($application_data);

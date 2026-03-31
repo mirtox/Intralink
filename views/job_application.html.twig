@@ -6,7 +6,7 @@
 {# Seiteninhalt #}
 {% block content %}
 
-	{% set rights = user_rights.Recht%}
+	{% set rights = user_jobs[0].Recht %}
 	{% set jobs = user_jobs is iterable and user_jobs[0] is defined 
     ? user_jobs 
     : [ user_jobs ] 
@@ -15,38 +15,46 @@
 		<div
 			class="application-messages">
 				<div class="container">
-					<p>Bewerbungen von
-						{{ username }}</p>
-
+					<input type="text" id="filterBtn" placeholder="Suchen"/>
 					<table class="table table-striped table-hover" id="bewerbungenTable">
 						<thead>
 							<tr>
-								<th onclick="sortTable(0)">Angenommen ⬍</th>
-								<th onclick="sortTable(1)">Abgelehnt ⬍</th>
-								<th onclick="sortTable(2)">Bewerbungen ⬍</th>
-								<th onclick="sortTable(2)">Arbeitgeber ⬍</th>
+								<th onclick="sortTable(0)">Status ⬍</th>
+								<th onclick="sortTable(1)">Arbeitgeber ⬍</th>
+								<th onclick="sortTable(2)">Bewerbt am ⬍</th>
+								<th onclick="sortTable(3)">Geantwortet ⬍</th>
+								<th onclick="sortTable(4)">User ⬍</th>
 							</tr>
 						</thead>
 						<tbody>
-							{% set filtered_jobs = jobs | filter(b => b.Recht == rights or rights == 'ALL') %}
+                        {% set viewer_rights = jobs[0].Recht ?? 'NONE' %}
+                        {% set viewer_id = current_user_id %}
+                            {% set filtered_jobs = jobs | filter(job => 
+                                viewer_rights == 'ALL' or job.user_id == viewer_id
+                            ) %}
 							{% for bewerbungen in filtered_jobs %}
 								<tr>
+									{% if bewerbungen.Angenommen == 1 %}
 									<td>
-										{% if bewerbungen.Angenommen %}
-											Angenommen
-										{% else %}
-											--
-										{% endif %}
+										Angenommen
 									</td>
+									{% elseif bewerbungen.Angenommen == 0 and bewerbungen.Abgelehnt == 1 %}
 									<td>
-										{% if bewerbungen.Abgelehnt %}
-											Abgelehnt
-										{% else %}
-											--
-										{% endif %}
+										Offen
 									</td>
-									<td>{{ bewerbungen.Bewerbungen }}</td>
+									{% elseif bewerbungen.Angenommen == 0 and bewerbungen.Abgelehnt == 2 %}
+									<td>
+										Abgelehnt
+									</td>
+									{% elseif bewerbungen.Angenommen == 0 and bewerbungen.Abgelehnt == 3 %}
+									<td>
+										Keine Antwort
+									</td>
+									{% endif %}
 									<td>{{ bewerbungen.firma }}</td>
+									<td data-sort="{{ bewerbungen.ApplicationDate|date('YmdHis') }}">{{ bewerbungen.ApplicationDate }}</td>
+									<td data-sort="{{ bewerbungen.ResponseDate|date('YmdHis') }}">{{ bewerbungen.ResponseDate }}</td>
+									<td>{{ bewerbungen.username }}</td>
 								</tr>
 							{% endfor %}
 						</tbody>
@@ -57,23 +65,68 @@
 
 {% endblock %}
 
- <script>
-function sortTable(columnIndex) {
-    const table = document.getElementById("bewerbungenTable");
-    const tbody = table.tBodies[0];
-    const rows = Array.from(tbody.rows);
-    const asc = table.dataset.sortOrder !== "asc";
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const filterInput = document.querySelector("#filterBtn");
+    const tableRows = document.querySelectorAll("#bewerbungenTable tbody tr");
 
-    rows.sort((a, b) => {
-        const aText = a.cells[columnIndex].innerText.trim();
-        const bText = b.cells[columnIndex].innerText.trim();
+    filterInput.addEventListener("input", () => {
+        const query = filterInput.value.toLowerCase();
 
-        return asc
-            ? aText.localeCompare(bText, 'de', { numeric: true })
-            : bText.localeCompare(aText, 'de', { numeric: true });
+        tableRows.forEach(row => {
+            const rowText = row.textContent.toLowerCase();
+            
+            if (rowText.includes(query)) {
+                row.style.display = "";
+            } else {
+                row.style.display = "none";
+            }
+        });
     });
+});
 
-    rows.forEach(row => tbody.appendChild(row));
-    table.dataset.sortOrder = asc ? "asc" : "desc";
+function sortTable(n) {
+    const table = document.getElementById("bewerbungenTable");
+    let rows, switching, i, x, y, shouldSwitch, dir, switchcount = 0;
+    switching = true;
+    dir = "asc";
+
+    while (switching) {
+        switching = false;
+        rows = table.rows;
+
+        for (i = 1; i < (rows.length - 1); i++) {
+            shouldSwitch = false;
+            
+            x = rows[i].getElementsByTagName("TD")[n];
+            y = rows[i + 1].getElementsByTagName("TD")[n];
+
+            let xContent = x.getAttribute('data-sort') || x.textContent.toLowerCase().trim();
+            let yContent = y.getAttribute('data-sort') || y.textContent.toLowerCase().trim();
+
+            if (dir == "asc") {
+                if (xContent > yContent) {
+                    shouldSwitch = true;
+                    break;
+                }
+            } else if (dir == "desc") {
+                if (xContent < yContent) {
+                    shouldSwitch = true;
+                    break;
+                }
+            }
+        }
+
+        if (shouldSwitch) {
+            rows[i].parentNode.insertBefore(rows[i + 1], rows[i]);
+            switching = true;
+            switchcount++;
+        } else {
+            if (switchcount == 0 && dir == "asc") {
+                dir = "desc";
+                switching = true;
+            }
+        }
+    }
 }
 </script>
