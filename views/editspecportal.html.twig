@@ -23,6 +23,7 @@
           <label for="website">Website:</label>
           <input type="text" id="website" name="website" value="{{ portal.website }}" required>
           <button type="submit" name="internal_btn" value="btn_update_portal">Änderung speichern</button>
+          <button type="submit" name="internal_btn" value="btn_delete_portal" onclick="return confirm('Sind Sie sicher, dass Sie dieses Jobportal löschen möchten?');">Jobportal löschen</button>
         </div>
       </div>
     </form>

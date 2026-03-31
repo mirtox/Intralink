@@ -274,8 +274,11 @@ switch ($page) {
             updateEmployer($pdo);
             $templateVars['employers'] = getEmployers($pdo); // Funktion zum Laden der Arbeitgeberübersicht
             echo $twig->render('edit-employer.html.twig', $templateVars);
-        } else {
-           // $templateVars['id_employer'] = $_GET['id'] ?? null;
+        } else if ($internalBtn == "btn_delete_employer") {
+            deleteEmployer($pdo, $_GET['id']);
+            $templateVars['employers'] = getEmployers($pdo); // Funktion zum Laden der Arbeitgeberübersicht
+            echo $twig->render('edit-employer.html.twig', $templateVars);   
+        } else {    
             echo $twig->render('editspecemployer.html.twig', $templateVars);
         }
 
@@ -287,11 +290,14 @@ switch ($page) {
             updatePortal($pdo);
             $templateVars['jobportale'] = getJobportale($pdo); // Funktion zum Laden der Arbeitgeberübersicht
             echo $twig->render('edit-job.html.twig', $templateVars);
+        } else if ($internalBtn == "btn_delete_portal") {
+            deletePortal($pdo, $_GET['id']);
+            $templateVars['jobportale'] = getJobportale($pdo); // Funktion zum Laden der Arbeitgeberübersicht
+            echo $twig->render('edit-job.html.twig', $templateVars);
         } else {
             //$templateVars['id_portal'] = $_GET['id'] ?? null;
             echo $twig->render('editspecportal.html.twig', $templateVars);
-        }
-
+        } 
         break;
 
     default:
@@ -345,6 +351,16 @@ function updateEmployer(PDO $pdo){
 
     $stmt->execute($obj_data);
 
+}
+
+function deletePortal(PDO $pdo, $id){
+    $stmt = $pdo->prepare("DELETE FROM jobportale WHERE id = ?");
+    $stmt->execute([$id]);  
+}
+
+function deleteEmployer($pdo, $id){
+    $stmt = $pdo->prepare("DELETE FROM employers WHERE id = ?");
+    $stmt->execute([$id]);
 }
 
 function updatePortal(PDO $pdo){
