@@ -62,9 +62,12 @@
 				</div>
 		</div>
 	</form>
+    <button id="pdf-btn" style="width:30%; margin-left:auto; margin-right:auto;">Als PDF downloaden</button>
 
 {% endblock %}
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script>
 document.addEventListener("DOMContentLoaded", () => {
     const filterInput = document.querySelector("#filterBtn");
@@ -129,4 +132,44 @@ function sortTable(n) {
         }
     }
 }
+
+document.addEventListener('DOMContentLoaded', function() {
+    const btn = document.getElementById('pdf-btn');
+    
+    if (btn) {
+        btn.addEventListener('click', async function() {
+            const { jsPDF } = window.jspdf;
+            const element = document.querySelector("#bewerbungenTable");
+
+            if (!element) {
+                alert("Could not find the content to export.");
+                return;
+            }
+
+            try {
+                const canvas = await html2canvas(element, {
+                    scale: 2,
+                    useCORS: true,
+                    logging: false
+                });
+
+                const imgData = canvas.toDataURL('image/png');
+                const doc = new jsPDF('p', 'mm', 'a4');
+                
+                const pageWidth = doc.internal.pageSize.getWidth();
+                const pageHeight = doc.internal.pageSize.getHeight();
+                const ratio = Math.min(pageWidth / canvas.width, pageHeight / canvas.height);
+                const imgWidth = canvas.width * ratio;
+                const imgHeight = canvas.height * ratio;
+
+                doc.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
+                doc.save("bewerbungen.pdf");
+
+            } catch (error) {
+                console.error("PDF Generation Error:", error);
+                alert("Failed to generate PDF. Check console for details.");
+            }
+        });
+    }
+});
 </script>
