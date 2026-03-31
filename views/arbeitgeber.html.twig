@@ -6,30 +6,36 @@
 {# Seiteninhalt #}
 {% block content %}
   {% set employer = employers|filter(f => f.id == id)|first %}
+  {% set branche  = branchen|filter(f => f.id == employer.branche)|first %}
 
   {% if employer %}
 
     <div class="application-messages">
     <h4>{{ employer.firma }}</h4>
     <div class="employer-form_details">
-      <label for="branche">Branche</label>:<label id="branche">{{employer.branche}}</label>
+      <label for="branche">Branche</label>:<label id="branche">{{branche.Branche}}</label>
       <label for="address">Adresse</label>:<label id="address">{{employer.adresse}}</label>
       <label for="plz">PLZ</label>:<label id="plz">{{employer.plz}}</label>
       <label for="ort">Ort</label>:<label id="ort">{{employer.ort}}</label>
+
+      {% if employer.telefon != "" %}
+        <label for="telefon">Telefon</label>:<label id="telefon">{{employer.telefon}}</label>
+      {% endif %}
+
       <label for="emailallg">E-Mail Allg.</label>:<label id="emailallg"><a href="mailto:{{employer.emailallg}}">Email senden</a></label>
 
-      {% if employer.emailhr is defined %}
+      {% if employer.emailhr != "" %}
         <label for="emailhr">E-Mail HR.</label>:<label id="emailhr"><a href="mailto:{{employer.emailhr}}">Email senden</a></label>
       {% endif %}
 
-      {% if employer.Emaillit is defined %}
+      {% if employer.Emaillit != "" %}
         <label for="emailleiter">E-Mail Leiter IT</label>:<label id="emailleiter"><a href="mailto:{{employer.Emaillit}}">Email senden</a></label>
       {% endif %}
 
       <label for="website">Webseite</label>:<label id="website"><a href="http://{{employer.website}}" target="_blank">Webseite besuchen</a></label>
     </div>
     <br>
-    <button type="submit" name="internal_btn" value="btn_add_jobportal">Bewerbung gesendet</button>
+    <button type="submit" name="internal_btn" value="btn_add_jobportal">Bewerbung senden</button>
   </div>
 
   {% else %}

@@ -15,8 +15,13 @@
 
 {% if user_data.Rechte_alg == 6 %}
 
-<div class="container mt-5">
-    <p>edit-employer.html.twig</p>
+<div class="application-messages">
+    <h1>Arbeitgeber editieren</h1>
+    <ul>
+        {% for firma in employers %}
+            <a href="?page=editspecemployer&id={{ firma.id }}"><li>{{firma.id}} {{ firma.firma }} {{ firma.ort }}, {{ firma.website }}</li></a>
+        {% endfor %}
+    </ul>
 </div>
 
 {% else %}
@@ -24,4 +29,5 @@
 {% endif %}
 
 {% endblock %}
+
 

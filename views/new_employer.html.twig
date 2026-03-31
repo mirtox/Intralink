@@ -18,9 +18,9 @@
   <div class="application-messages">
     <h4>Neuer Arbeitgeber hinzufügen:</h4>
     <div class="employer-form">
-      <label for="firma">Firmenname:</label>
+      <label for="firma">Firmenname:<span style="color: red">*</span></label>
       <input type="text" id="firma" name="firma" required>  
-      <label for="branche">Branche:</label>
+      <label for="branche">Branche:<span style="color: red">*</span></label>
       <select id="branche" name="branche" required>
         <option value="" {% if not branche %}selected{% endif %}>Branche auswählen</option>
         {% set id = 0 %}
@@ -29,28 +29,29 @@
           {% set id = id + 1 %}
         {% endfor %}
       </select> 
-      <label for="adresse">Adresse:</label>
+      <label for="adresse">Adresse:<span style="color: red">*</span></label>
       <input type="text" id="adresse" name="adresse" required>
-      <label for="plz">PLZ:</label>
-      <input type="text" id="plz" name="plz" required>  
-      <label for="ort">Ort:</label>
+      <label for="plz">PLZ:<span style="color: red">*</span></label>
+      <input type="text" id="plz" name="plz" pattern="\d{4}" maxlength="4" required>  
+      <label for="ort">Ort:<span style="color: red">*</span></label>
       <input type="text" id="ort" name="ort" required>
-      <label for="emailallg">E-Mail (Allgemein):</label>
-      <input type="email" id="emailallg" name="emailallg">
+      <label for="emailallg">E-Mail (Allgemein):<span style="color: red">*</span></label>
+      <input type="email" id="emailallg" name="emailallg" required>
       <label for="emailhr">E-Mail HR:</label>
       <input type="email" id="emailhr" name="emailhr"> 
       <label for="emaillit">E-Mail Leiter IT:</label>
       <input type="email" id="emaillit" name="emaillit">         
       <label for="telefon">Telefon:</label>
-      <input type="text" id="telefon" name="telefon">
-      <label for="website">Website:</label>
-      <input type="text" id="website" name="website">
-      <label for="sichtbarkeit">Sichtbarkeit:</label>
+      <input type="text" id="telefon" name="telefon" pattern="\d{10}" maxlength="10" >
+      <label for="website">Website:<span style="color: red">*</span></label>
+      <input type="text" id="website" name="website" required>
+      <label for="sichtbarkeit">Sichtbarkeit:<span style="color: red">*</span></label>
       <select id="sichtbarkeit" name="sichtbarkeit" required>
         <option value="" disabled selected>Sichtbarkeit wählen</option>
         <option value="1">Öffentlich</option>
         <option value="0">Privat</option>
       </select>
+      <label><span style="color: red">*</span> sind erforderliche Felder</label>
       <button type="submit" name="internal_btn" value="btn_add_employer">Arbeitgeber hinzufügen</button>
     </div>
   </div>

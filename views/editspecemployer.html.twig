@@ -1,0 +1,75 @@
+{% extends "layout.html.twig" %}
+
+{# Seitentitel setzen #}
+{% block title %}
+  <title>Arbeitgeber – Intralink Chat Olten</title>
+{% endblock %}
+
+{# Seiteninhalt #}
+{% block content %}
+  {% set employer = employers|filter(f => f.id == id)|first %}
+ 
+  {% if employer %}
+
+  <form method="get" action="">
+    <input type="hidden" name="id" value="{{ id }}">
+    <input type="hidden" name="page" value="editspecemployer">
+    <div class="application-messages">
+      <h4>Arbeitgeber bearbeiten:</h4>
+      <div class="employer-form">
+        <label for="firma">Firmenname:<span style="color: red">*</span></label>
+        <input type="text" id="firma" name="firma" value="{{ employer.firma }}" required>  
+        <label for="branche">Branche:<span style="color: red">*</span></label>
+        <select id="branche" name="branche" required>
+          {% for branche in branchen %}
+            {# loop.index0 automatically handles 0, 1, 2... #}
+            <option value="{{ loop.index }}" {{ employer.branche == loop.index ? 'selected' : '' }}>
+              {{ branche.Branche }}
+            </option>
+          {% endfor %}
+        </select>
+        <label for="adresse">Adresse:<span style="color: red">*</span></label>
+        <input type="text" id="adresse" name="adresse" value="{{ employer.adresse }}" required>
+        <label for="plz">PLZ:<span style="color: red">*</span></label>
+        <input type="text" id="plz" name="plz" pattern="\d{4}" maxlength="4" value="{{ employer.plz }}" required>  
+        <label for="ort">Ort:<span style="color: red">*</span></label>
+        <input type="text" id="ort" name="ort" value="{{ employer.ort }}" required>
+        <label for="emailallg">E-Mail (Allgemein):<span style="color: red">*</span></label>
+        <input type="email" id="emailallg" name="emailallg" value="{{ employer.emailallg }}" required>
+        <label for="emailhr">E-Mail HR:</label>
+        <input type="email" id="emailhr" name="emailhr" value="{{ employer.emailhr }}"> 
+        <label for="emaillit">E-Mail Leiter IT:</label>
+        <input type="email" id="emaillit" name="emaillit" value="{{ employer.Emaillit }}">         
+        <label for="telefon">Telefon:</label>
+        <input type="text" id="telefon" name="telefon" pattern="\d{10}" maxlength="10" value="{{ employer.telefon }}">
+        <label for="website">Website:<span style="color: red">*</span></label>
+        <input type="text" id="website" name="website" value="{{ employer.website }}" required>
+        <label for="sichtbarkeit">Sichtbarkeit:<span style="color: red">*</span></label>
+        <select id="sichtbarkeit" name="sichtbarkeit" required>
+          <option value="" disabled {% if employer.sichtbarkeit is none %}selected{% endif %}>Sichtbarkeit wählen</option>     
+          {% if employer.sichtbarkeit == 1 %}
+            <option value="1" selected>Öffentlich</option>
+            <option value="0">Privat</option>
+          {% elseif employer.sichtbarkeit == 0 %}
+            <option value="1">Öffentlich</option>
+            <option value="0" selected>Privat</option>
+          {% else %}
+            <option value="1">Öffentlich</option>
+            <option value="0">Privat</option>
+          {% endif %}
+        </select>
+        <label><span style="color: red">*</span> sind erforderliche Felder</label>
+        <button type="submit" name="internal_btn" value="btn_update_portal">Änderung speichern</button>
+      </div>
+    </div>
+  </form>
+
+
+
+
+  {% else %}
+    <p>404 - Firma nicht gefunden</p>
+  {% endif %}
+{% endblock %}
+
+  
