@@ -307,22 +307,30 @@ CREATE TABLE `employers` (
 
 INSERT INTO `employers`
 (`id`, `firma`, `branche`, `adresse`, `plz`, `ort`, `emailallg`, `emailhr`, `Emaillit`, `telefon`, `website`, `sichtbarkeit`, `user_id`) VALUES
-(1, 'Google Switzerland GmbH', 13, 'Brandschenkestrasse 110', 8002, 'Zürich', 'info@google.ch', 'jobs@google.com', NULL, '+41 44 668 18 00', 'https://www.google.ch', 1, 1),
-(2, 'Microsoft Schweiz GmbH', 13, 'The Circle 02', 8058, 'Zürich Flughafen', 'info@microsoft.ch', 'jobs@microsoft.com', NULL, '+41 44 908 10 00', 'https://www.microsoft.com', 1, 1),
-(3, 'IBM Schweiz AG', 13, 'Vulkanstrasse 106', 8048, 'Zürich', 'info@ch.ibm.com', 'jobs@ibm.com', NULL, '+41 44 724 81 11', 'https://www.ibm.com/ch', 1, 1),
-(4, 'Swisscom AG', 19, 'Alte Tiefenaustrasse 6', 3050, 'Bern', 'info@swisscom.com', 'jobs@swisscom.com', NULL, '+41 58 221 21 21', 'https://www.swisscom.ch', 1, 1),
-(5, 'ELCA Informatik AG', 13, 'Pfingstweidstrasse 60', 8005, 'Zürich', 'info@elca.ch', 'jobs@elca.ch', NULL, '+41 44 365 80 00', 'https://www.elca.ch', 1, 1),
-(6, 'Adesso Schweiz AG', 13, 'Binzmühlestrasse 170d', 8050, 'Zürich', 'info@adesso.ch', 'karriere@adesso.ch', NULL, '+41 44 552 55 00', 'https://www.adesso.ch', 1, 1),
-(7, 'Digitec Galaxus AG', 13, 'Pfingstweidstrasse 60b', 8005, 'Zürich', 'info@digitecgalaxus.ch', 'jobs@digitecgalaxus.ch', NULL, '+41 44 575 95 00', 'https://www.digitecgalaxus.ch', 1, 1),
-(8, 'Netcetera AG', 13, 'Limmatstrasse 183', 8005, 'Zürich', 'info@netcetera.com', 'jobs@netcetera.com', NULL, '+41 44 297 13 13', 'https://www.netcetera.com', 1, 1),
-(9, 'Ergon Informatik AG', 13, 'Merkurstrasse 43', 8032, 'Zürich', 'info@ergon.ch', 'jobs@ergon.ch', NULL, '+41 44 268 89 00', 'https://www.ergon.ch', 1, 1),
-(10, 'Zühlke Engineering AG', 13, 'Zürichstrasse 39j', 8952, 'Schlieren', 'info@zuehlke.com', 'jobs@zuehlke.com', NULL, '+41 43 216 66 66', 'https://www.zuehlke.com', 1, 1),
-(11, 'Avaloq Group AG', 13, 'Allmendstrasse 140', 8027, 'Zürich', 'info@avaloq.com', 'jobs@avaloq.com', NULL, '+41 58 316 10 10', 'https://www.avaloq.com', 1, 1),
-(12, 'Abraxas Informatik AG', 13, 'St. Leonhard-Strasse 80', 9001, 'St. Gallen', 'info@abraxas.ch', 'jobs@abraxas.ch', NULL, '+41 58 660 00 00', 'https://www.abraxas.ch', 1, 1),
-(13, 'ELCA Informatique SA', 13, 'Avenue de la Harpe 22-24', 1007, 'Lausanne', 'info@elca.ch', 'jobs@elca.ch', NULL, '+41 21 613 33 33', 'https://www.elca.ch', 1, 1),
-(14, 'Sword Services SA', 13, 'Rue du Rhône 86', 1204, 'Genf', 'info@sword-group.com', 'jobs@sword-group.com', NULL, '+41 22 807 07 00', 'https://www.sword-group.com', 1, 1),
-(15, 'ELCA Cloud Services', 13, 'Pfingstweidstrasse 60', 8005, 'Zürich', 'info@elca.ch', 'jobs@elca.ch', NULL, '+41 44 365 80 00', 'https://www.elca.ch', 1, 1);
+(1, 'Google Switzerland GmbH', 13, 'Brandschenkestrasse 110', 8002, 'Zürich', 'info@google.ch', 'jobs@google.com', 'it@google.com', '+41 44 668 18 00', 'https://www.google.ch', 1, 1),
+(2, 'Microsoft Schweiz GmbH', 13, 'The Circle 02', 8058, 'Zürich Flughafen', 'info@microsoft.ch', 'jobs@microsoft.com', 'it@microsoft.com', '+41 44 908 10 00', 'https://www.microsoft.com', 1, 1),
+(3, 'IBM Schweiz AG', 13, 'Vulkanstrasse 106', 8048, 'Zürich', 'info@ch.ibm.com', 'jobs@ibm.com', 'it@ibm.com', '+41 44 724 81 11', 'https://www.ibm.com/ch', 1, 1),
 
+(4, 'Swisscom AG', 19, 'Alte Tiefenaustrasse 6', 3050, 'Bern', 'info@swisscom.com', 'jobs@swisscom.com', 'it@swisscom.com', '+41 58 221 21 21', 'https://www.swisscom.ch', 1, 1),
+
+(5, 'ELCA Informatik AG', 13, 'Pfingstweidstrasse 60', 8005, 'Zürich', 'info@elca.ch', 'jobs@elca.ch', 'it@elca.ch', '+41 44 365 80 00', 'https://www.elca.ch', 1, 1),
+(6, 'Adesso Schweiz AG', 4, 'Binzmühlestrasse 170d', 8050, 'Zürich', 'info@adesso.ch', 'karriere@adesso.ch', 'it@adesso.ch', '+41 44 552 55 00', 'https://www.adesso.ch', 1, 1),
+
+(7, 'Digitec Galaxus AG', 7, 'Pfingstweidstrasse 60b', 8005, 'Zürich', 'info@digitecgalaxus.ch', 'jobs@digitecgalaxus.ch', 'it@digitecgalaxus.ch', '+41 44 575 95 00', 'https://www.digitecgalaxus.ch', 1, 1),
+
+(8, 'Netcetera AG', 13, 'Limmatstrasse 183', 8005, 'Zürich', 'info@netcetera.com', 'jobs@netcetera.com', 'it@netcetera.com', '+41 44 297 13 13', 'https://www.netcetera.com', 1, 1),
+(9, 'Ergon Informatik AG', 13, 'Merkurstrasse 43', 8032, 'Zürich', 'info@ergon.ch', 'jobs@ergon.ch', 'it@ergon.ch', '+41 44 268 89 00', 'https://www.ergon.ch', 1, 1),
+(10, 'Zühlke Engineering AG', 4, 'Zürichstrasse 39j', 8952, 'Schlieren', 'info@zuehlke.com', 'jobs@zuehlke.com', 'it@zuehlke.com', '+41 43 216 66 66', 'https://www.zuehlke.com', 1, 1),
+
+(11, 'Avaloq Group AG', 9, 'Allmendstrasse 140', 8027, 'Zürich', 'info@avaloq.com', 'jobs@avaloq.com', 'it@avaloq.com', '+41 58 316 10 10', 'https://www.avaloq.com', 1, 1),
+
+(12, 'Abraxas Informatik AG', 13, 'St. Leonhard-Strasse 80', 9001, 'St. Gallen', 'info@abraxas.ch', 'jobs@abraxas.ch', 'it@abraxas.ch', '+41 58 660 00 00', 'https://www.abraxas.ch', 1, 1),
+
+(13, 'EPFL', 5, 'Route Cantonale', 1015, 'Lausanne', 'info@epfl.ch', 'jobs@epfl.ch', 'it@epfl.ch', '+41 21 693 11 11', 'https://www.epfl.ch', 1, 1),
+
+(14, 'Roche AG', 18, 'Grenzacherstrasse 124', 4058, 'Basel', 'info@roche.com', 'jobs@roche.com', 'it@roche.com', '+41 61 688 11 11', 'https://www.roche.com', 1, 1),
+
+(15, 'Swiss Re AG', 21, 'Mythenquai 50/60', 8002, 'Zürich', 'info@swissre.com', 'jobs@swissre.com', 'it@swissre.com', '+41 43 285 21 21', 'https://www.swissre.com', 1, 1);
 -- --------------------------------------------------------
 
 --
