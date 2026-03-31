@@ -27,7 +27,7 @@
 
         {# MFA aktivieren #}
         <div class="mb-3">
-            <label for="new_mfa" class="form-label">MFA Aktivieren?</label>
+            <label for="new_mfa" class="form-label">MFA Aktivieren? (Authenticator)</label>
             <div class="yes-option">
                 <input type="radio" id="mfa-yes" name="new_mfa" value="1"
                 {% if user_data.MFA == 1 %}checked{% endif %}>

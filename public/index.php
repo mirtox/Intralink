@@ -29,6 +29,8 @@ $twig   = new \Twig\Environment($loader, [
     'cache' => false,
 ]);
 
+
+
 $twig->addExtension(new \Twig\Extension\DebugExtension());
 
 // **a) Global base_path registrieren**
@@ -137,7 +139,7 @@ $messages   = getChatMessages($pdo);
 $cookieOk   = ($_COOKIE['cookieConsent'] ?? '') === 'accepted';
 $showModal  = $cookieOk ? ($_GET['show_modal'] ?? '') : '';
 $internalBtn = $_GET['internal_btn'] ?? '';
-$adminBtn = $_POST['adminBtn'] ?? "";
+$adminBtn = $_POST['adminBtn'] ?? $_GET['adminBtn'] ?? '';
 
 $templateVars = [
     'username'        => $username,
@@ -220,20 +222,34 @@ switch ($page) {
             saveJobportal($pdo); // Funktion zum Speichern des Arbeitgebers
             $templateVarts['internal_btn'] = 'btn_jobportal_ubersicht'; 
         }
+        
+        if($internalBtn == "btn_new_employer"){
+            $templateVars['branchen'] = getBranchen($pdo); // Branchen aus der DB holen
+        }
 
         if($internalBtn == "btn_new_bewerbung"){
             saveBewerbung($pdo); // Bewerbung hinzufügen
             $templateVars['internal_btn'] = 'btn_job_application';
         }
-         
+        
         $templateVars['branchen'] = getBranchen($pdo); // Branchen aus der DB holen
         $templateVars['employers'] = getEmployers($pdo); // Funktion zum Laden der Arbeitgeberübersicht
+        
+
+       
         $templateVars['jobportale'] = getJobportale($pdo); // Funktion zum Laden der Jobportaleübersicht
+        
         
         echo $twig->render('bewerbungen.html.twig', $templateVars);
         break;
     
     case 'admin':
+
+        $success = $_GET['success'] ?? null;
+        $error = $_GET['error'] ?? null;
+
+        $templateVars['success'] = $success;
+        $templateVars['error'] = $error;
         
         if ($adminBtn == "btn-gruppe"){
             echo $twig->render('gruppe.html.twig', $templateVars);
@@ -375,14 +391,6 @@ function  getJobportale($pdo){
     return $jobportale ?? [];
 }
 
-function getBranchen(PDO $pdo): array {
-    $stmt = $pdo->prepare("SELECT * FROM Branche");
-    $stmt->execute();
-    $branchen = $stmt->fetchAll(PDO::FETCH_ASSOC) ?? [];
-
-    return $branchen;
-}
-
 function saveJobportal(PDO $pdo) {
 
     $obj_data = [  
@@ -469,3 +477,12 @@ function saveBewerbung(PDO $pdo)
     $stmt->execute($application_data);
 }
 
+function getBranchen(PDO $pdo): array {
+    
+    $stmt = $pdo->prepare("SELECT Branche FROM Branche");
+    $stmt->execute();
+
+    $branchen = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+
+    return array_column($branchen, 'Branche');
+}

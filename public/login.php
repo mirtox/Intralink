@@ -39,7 +39,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                 $ga = new PHPGangsta_GoogleAuthenticator();
 
-                if ($ga->verifyCode($user['mfatoken'], $mfaInput, 1)) {
+                if (!$ga->verifyCode($user['mfatoken'], $mfaInput, 1)) {
                     header("Location: {$basePath}/index.php?page=home&show_modal=login&error=mfa_wrong");
                     exit;
                 }

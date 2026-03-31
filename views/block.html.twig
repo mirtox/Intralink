@@ -1,11 +1,5 @@
 {% extends "layout.html.twig" %}
 
-
-    
-
-
-
-
 {# Seitentitel #}
 {% block title %}
   <title>Admin Dashboard - Intralink Chat Olten</title>
@@ -15,11 +9,21 @@
 
 {% if user_data.Rechte_alg == 6 %}
 
-<div class="container mt-5" >
-    <p>Block test</p>
-    <form method="POST">
-        <input type="text"></input>
-        <input type="submit" value="Blockieren"></input>
+<div class="container mt-5">
+    {% if success %}
+        <div class="alert alert-success">User wurde blockiert</div>
+    {% endif %}
+
+    {% if error == 'empty' %}
+        <div class="alert alert-danger">Bitte Username eingeben</div>
+    {% elseif error == 'not_found' %}
+        <div class="alert alert-danger">User nicht gefunden</div>
+    {% endif %}
+
+    <form method="POST" action="{{ base_path }}/js/block.php">
+        <input type="hidden" name="adminBtn" value="btn-block">
+        <input type="text" name="username" placeholder="Benutzername">
+        <input type="submit" name="block_user" value="Blockieren">
     </form>
 </div>
 
