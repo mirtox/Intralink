@@ -439,9 +439,9 @@ function saveBewerbung(PDO $pdo)
     $user_id = !empty($_GET['userid']) ? (int)$_GET['userid'] : null;
 
     $date_data = [
-        'current' => date('Y/m/d'),
-        'application' => $_GET['application'] ?? 0,
-        'response' => $_GET['response'] ?? 0
+        'current'     => date('Y-m-d'),
+        'application' => !empty($_GET['application']) ? $_GET['application'] : null,
+        'response'    => !empty($_GET['response']) ? $_GET['response'] : null
     ];
 
     $stmt1 = $pdo->prepare("
