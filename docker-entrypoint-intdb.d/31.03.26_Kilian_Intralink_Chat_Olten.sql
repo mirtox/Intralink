@@ -571,7 +571,7 @@ INSERT INTO `users` (`ukey`, `username`, `password`, `email`, `telephone`, `clas
 (3, 'haho', '$2y$10$hashedpassword3', 'testemail3@mau.com', '6574839201', 2, '2023-09-30', NULL, '/img/default_profile.png', '2025-12-02 10:24:39', NULL, NULL, NULL, '', NULL, NULL, 0, 0),
 (4, 'soso', '$2y$10$hashedpassword4', 'testemail2@miep.ch', '0192837465', 1, '2023-07-12', 'JNDNDJSIENMEO48AJYWAXMVTIK', '/img/default_profile.png', '2025-12-02 10:24:39', NULL, NULL, NULL, '', NULL, NULL, 0, 0),
 (5, 'Kili', '$2y$10$kQPvXY1laew5sno44gA8/eP6GruCKbtBrsYXfmORLHaYTLcKXoBFa', 'kilian_adil@icloud.com', NULL, 3, NULL, NULL, '/img/default_profile.png', '2025-12-04 10:02:02', NULL, NULL, NULL, '', NULL, NULL, 0, 0);
-
+(6, 'mirtox', '$2y$10$SjkGFRX9s8jPj9XpvjWcQ.z4n.XMQ74hvvXnzI/GePWZop869M36i', 'enrico.scheiwiller@gmail.com', NULL, 3, NULL, NULL, '/img/default_profile.png', '2025-12-04 10:02:02', 6, NULL, NULL, '', NULL, NULL, 0, 0);
 --
 -- Indizes der exportierten Tabellen
 --
