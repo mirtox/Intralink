@@ -23,7 +23,9 @@
     <form method="POST" action="{{ base_path }}/js/block.php">
         <input type="hidden" name="adminBtn" value="btn-block">
         <input type="text" name="username" placeholder="Benutzername">
-        <input type="submit" name="block_user" value="Blockieren">
+
+        <button type="submit" name="action" value="block">Blockieren</button>
+        <button type="submit" name="action" value="unblock">Entblocken</button>
     </form>
 </div>
 

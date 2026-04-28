@@ -2,6 +2,21 @@
 session_start();
 require_once __DIR__ . '/../src/config/db.php';
 
+function censorText(string $text, array $badWords): string {
+    usort($badWords, fn($a, $b) => mb_strlen($b) - mb_strlen($a));
+
+    foreach ($badWords as $word) {
+        if ($word === '') continue;
+
+        $escaped = preg_quote($word, '/');
+        $replacement = str_repeat('*', mb_strlen($word));
+
+        $text = preg_replace("/$escaped/i", $replacement, $text);
+    }
+
+    return $text;
+}
+
 // Antwort wird als JSON gesendet
 header("Content-Type: application/json");
 
@@ -20,19 +35,16 @@ if (!isset($_SESSION['userid'])) {
     exit;
 }
 
-if ($user_data.Block == 1) {
-    http_response_code(403);
-    echo json_encode([
-        "success" => false,
-        "message" => "Du bist blockiert und kannst keine Nachrichten senden."
-    ]);
-    exit();
-}
-
 // Eingaben auslesen
 $userId  = $_SESSION['userid'];
 $chatId  = $_POST['chatid'] ?? null;
 $content = trim($_POST['message'] ?? '');
+
+// Eingabe filtern
+$stmt = $pdo->query("SELECT word FROM filter");
+$badWords = $stmt->fetchAll(PDO::FETCH_COLUMN) ?? [];
+
+$content = censorText($content, $badWords);
 
 // Pflichtfelder prüfen
 if (empty($chatId) || empty($content)) {

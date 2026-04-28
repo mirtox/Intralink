@@ -1,11 +1,5 @@
 {% extends "layout.html.twig" %}
 
-
-    
-
-
-
-
 {# Seitentitel #}
 {% block title %}
   <title>Admin Dashboard - Intralink Chat Olten</title>
@@ -16,7 +10,26 @@
 {% if user_data.Rechte_alg == 6 %}
 
 <div class="container mt-5">
-    <p>filter Test</p>
+    {% if success %}
+        <div class="alert alert-success">Filter hinzugefügt</div>
+    {% endif %}
+
+    {% if error == 'empty' %}
+        <div class="alert alert-danger">Bitte Wort eingeben</div>
+    {% elseif error == 'exists' %}
+        <div class="alert alert-danger">Filter für dieses Wort bereits vorhanden</div>
+    {% endif %}
+
+    <form method="POST" action="{{ base_path }}/filter.php">
+        <input type="text" name="badword" placeholder="Wort eingeben">
+        <button type="submit">Hinzufügen</button>
+    </form>
+
+    <ul>
+        {% for word in words %}
+            <li>{{ word }}</li>
+        {% endfor %}
+    </ul>
 </div>
 
 {% else %}

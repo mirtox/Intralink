@@ -31,9 +31,21 @@ if (!$user) {
     exit;
 }
 
-// blocken
-$stmt = $pdo->prepare("UPDATE users SET Block = 1 WHERE ukey = ?");
-$stmt->execute([$user['ukey']]);
 
-header("Location: {$basePath}/../index.php?page=admin&adminBtn=btn-block&success=1");
-exit;
+
+$action = $_POST['action'] ?? 'block';
+
+if ($action === 'block') {
+    $stmt = $pdo->prepare("UPDATE users SET `Block` = 1 WHERE ukey = ?");
+    $stmt->execute([$user['ukey']]);
+
+    header("Location: {$basePath}/../index.php?page=admin&adminBtn=btn-block&success=blocked");
+    exit;
+
+} elseif ($action === 'unblock') {
+    $stmt = $pdo->prepare("UPDATE users SET `Block` = 0 WHERE ukey = ?");
+    $stmt->execute([$user['ukey']]);
+
+    header("Location: {$basePath}/../index.php?page=admin&adminBtn=btn-block&success=unblocked");
+    exit;
+}

@@ -16,7 +16,10 @@
 {% if user_data.Rechte_alg == 6 %}
 
 <div class="container mt-5">
-    <p>gruppe Test</p>
+    <form method="POST" action="{{ base_path }}/group_mail.php">
+        <input type="text" name="mail_content" placeholder="Inhalt">
+        <input type="submit" name="mail_send" value="Senden">    
+    </form>
 </div>
 
 {% else %}
