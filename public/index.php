@@ -61,7 +61,7 @@ $twig->addFilter($linkify);
 
 // === [4] User-Infos aus Session/Cookie =====================
 $username = $_SESSION['username'] ?? $_COOKIE['username'] ?? 'Gast';
-$userid   = $_SESSION['userid']   ?? $_COOKIE['userid']   ?? null;
+$userid   = $_SESSION['userid']   ?? $_COOKIE['userid']   ?? 1;
 
 // === [5] DB-Verbindung aufbauen ============================
 $pdo = getDBConnection();
@@ -132,6 +132,7 @@ function getAllApplications(PDO $pdo): array {
 
 // === [9] Template-Daten zusammenstellen ===================
 $user_data  = $userid ? getUserData($userid, $pdo) : [];
+$user_recht = $user_data['Rechte_alg'] ?? 0;
 $all_applications = getAllApplications($pdo);
 $application_employers = getEmployers($pdo);
 $messages   = getChatMessages($pdo);
@@ -152,6 +153,7 @@ $templateVars = [
     'show_modal'      => $showModal,
     'internal_btn'    => $internalBtn,
     'id'              => $_GET['id'] ?? null,
+    'user_recht'     => $user_recht
     // 'base_path' brauchen wir hier **nicht** mehr, weil wir es als Global registriert haben
 ];
 
@@ -418,7 +420,8 @@ function saveEmployer(PDO $pdo) {
         'emaillit'     => $_GET['emaillit'] ?? '',
         'telefon'      => $_GET['telefon'] ?? '',
         'website'      => $_GET['website'] ?? '',
-        'sichtbarkeit' => $_GET['sichtbarkeit'] ?? ''
+        'sichtbarkeit' => $_GET['sichtbarkeit'] ?? '',
+        'user_id'      => $_GET['user_id'] ?? ''
     ];
 
 
@@ -426,8 +429,8 @@ function saveEmployer(PDO $pdo) {
 
     // Volles Statement 
     $stmt = $pdo->prepare("
-        INSERT INTO employers (firma, branche, adresse, plz, ort, emailallg, emailhr, emaillit, telefon, website, sichtbarkeit)
-        VALUES (:firma, :branche, :adresse, :plz, :ort, :emailallg, :emailhr, :emaillit, :telefon, :website, :sichtbarkeit)");
+        INSERT INTO employers (firma, branche, adresse, plz, ort, emailallg, emailhr, emaillit, telefon, website, sichtbarkeit, user_id)
+        VALUES (:firma, :branche, :adresse, :plz, :ort, :emailallg, :emailhr, :emaillit, :telefon, :website, :sichtbarkeit, :user_id)");
    
     $stmt->execute($obj_data);
 
@@ -439,9 +442,9 @@ function saveBewerbung(PDO $pdo)
     $user_id = !empty($_GET['userid']) ? (int)$_GET['userid'] : null;
 
     $date_data = [
-        'current' => date('Y/m/d'),
-        'application' => $_GET['application'] ?? 0,
-        'response' => $_GET['response'] ?? 0
+        'current'     => date('Y-m-d'),
+        'application' => !empty($_GET['application']) ? $_GET['application'] : null,
+        'response'    => !empty($_GET['response']) ? $_GET['response'] : null
     ];
 
     $stmt1 = $pdo->prepare("

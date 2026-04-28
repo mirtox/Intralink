@@ -11,7 +11,9 @@
         <p>Folgende Arbeitgeber sind schon im System:</p>
         <ul>
           {% for firma in employers %}
+              {% if firma.sichtbarkeit == 1 or (firma.sichtbarkeit == 0 and firma.user_id == current_user_id) or user_recht == 6 %}
               <a href="{{ base_path }}/index.php?page=bewerbungen&internal_btn=btn_employer&id={{ firma.id }}"><li>{{firma.id}} {{ firma.firma }} {{ firma.ort }}, {{ firma.website }}</li></a>
+              {% endif %}
           {% endfor %}
         </ul>
       </div>

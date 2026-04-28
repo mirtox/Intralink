@@ -36,28 +36,19 @@
           {% include 'new_jobportal.html.twig' %}
         {% elseif internal_btn == 'btn_add' %}
           {% include 'add.html.twig' %}
-          <div class="application-messages">
-            <p>TODO Text Arbeitgeber hinzufügen.</p>
-          </div>
+         
         {% elseif internal_btn == 'btn_add_employer' %}
           {# include 'add.html.twig' #}
-          <div class="application-messages">
-            <p>TODO Arbeitgeber zu Datenbank hinzufügen Logik hier einfügen.</p>
-          </div>
+        
         {% elseif internal_btn == 'btn_add_jobportal' %}
           {# include 'add.html.twig' #}
-          <div class="application-messages">
-            <p>TODO Jobportal zu Datenbank hinzufügen Logik hier einfügen.</p>
-
-          </div>
+         
         {% elseif internal_btn == 'btn_add_bewerbung' %}
           {% include 'new_bewerbung.html.twig' %}
           <div class="application-messages">
           </div>
         {% else %}
-          <div class="application-messages">
-            <p> Bitte wähle eine Option oben aus.</p>
-          </div>
+          
         {% endif %}
     </div>
   </section>
