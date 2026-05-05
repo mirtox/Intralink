@@ -67,23 +67,60 @@ switch ($action) {
     exit;
 
   // --- Nachricht editieren ----------------------------------
-  case 'edit':
+case 'edit':
+
     $newContent = trim($input['content'] ?? '');
 
     if ($newContent === '') {
-      http_response_code(422);
-      
-      echo json_encode(['success'=> false, 'message'=> 'Text darf nicht leer sein.']);
-      exit;
+        http_response_code(422);
+        echo json_encode([
+            'success' => false,
+            'message' => 'Text darf nicht leer sein.'
+        ]);
+        exit;
     }
 
-    // Update nur, wenn Nachricht dem User gehört
+    // Nachricht laden
+    $stmt = $pdo->prepare("SELECT userid FROM message WHERE mekey = ?");
+    $stmt->execute([$messageId]);
+    $message = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if (!$message) {
+        echo json_encode([
+            'success' => false,
+            'message' => 'Nachricht nicht gefunden.'
+        ]);
+        exit;
+    }
+
+    // Userrechte laden
+    $stmt = $pdo->prepare("SELECT Rechte_alg FROM users WHERE ukey = ?");
+    $stmt->execute([$userId]);
+    $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    $isAdmin = $user && $user['Rechte_alg'] == 6;
+    $isOwner = $message['userid'] == $userId;
+
+    // Prüfen ob bearbeiten erlaubt
+    if (!$isOwner && !$isAdmin) {
+        echo json_encode([
+            'success' => false,
+            'message' => 'Keine Berechtigung.'
+        ]);
+        exit;
+    }
+
+    // Update durchführen
     $update = $pdo->prepare(
-      "UPDATE message SET content = ? WHERE mekey = ? AND userid = ?"
+        "UPDATE message SET content = ? WHERE mekey = ?"
     );
-    $update->execute([$newContent, $messageId, $userId]);
-    
-    echo json_encode(['success'=> true, 'content'=> $newContent]);
+
+    $update->execute([$newContent, $messageId]);
+
+    echo json_encode([
+        'success' => true,
+        'content' => $newContent
+    ]);
     exit;
 
   // --- Nachricht löschen ------------------------------------

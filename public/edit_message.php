@@ -21,8 +21,20 @@ $pdo = getDBConnection();
 $stmt = $pdo->prepare("SELECT userid FROM message WHERE mekey = ?");
 $stmt->execute([$messageId]);
 $row = $stmt->fetch(PDO::FETCH_ASSOC);
-if (!$row || $row['userid'] != $_SESSION['userid']) {
-    echo json_encode(['success' => false, 'message' => 'Keine Berechtigung']);
+
+// Adminrechte laden
+$stmt = $pdo->prepare("SELECT Rechte_alg FROM users WHERE ukey = ?");
+$stmt->execute([$_SESSION['userid']]);
+$user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+$isAdmin = $user && $user['Rechte_alg'] == 6;
+$isOwner = $row && $row['userid'] == $_SESSION['userid'];
+
+if (!$isOwner && !$isAdmin) {
+    echo json_encode([
+        'success' => false,
+        'message' => 'Keine Berechtigung'
+    ]);
     exit;
 }
 
