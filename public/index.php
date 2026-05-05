@@ -217,12 +217,14 @@ switch ($page) {
         
         if($internalBtn == "btn_add_employer"){
             saveEmployer($pdo); // Funktion zum Speichern des Arbeitgebers
-            $templateVarts['internal_btn'] = 'btn_arbeitgeber_ubersicht'; 
+            $templateVarts['internal_btn'] = 'btn_arbeitgeber_ubersicht';
+            logInFile("Arbeitgeber gespeichert: User ID" . ($templateVars['current_user_id'] ?? 'unknown user') . " - " . ($_GET['firma'] ?? 'unknown firma'));
         }
 
         if($internalBtn == "btn_add_jobportal"){
             saveJobportal($pdo); // Funktion zum Speichern des Arbeitgebers
             $templateVarts['internal_btn'] = 'btn_jobportal_ubersicht'; 
+            logInFile("Jobportal gespeichert: User ID " . ($templateVars['current_user_id'] ?? 'unknown user') . " - " . ($_GET['name'] ?? 'unknown name'));
         }
         
         if($internalBtn == "btn_new_employer"){
@@ -274,10 +276,12 @@ switch ($page) {
       
         if ($internalBtn == "btn_update_employer"){
             updateEmployer($pdo);
+            logInFile("Arbeitgeber aktualisiert: User ID " . ($templateVars['current_user_id'] ?? 'unknown user') . " - Employer ID " . ($_GET['id'] ?? 'unknown id'));
             $templateVars['employers'] = getEmployers($pdo); // Funktion zum Laden der Arbeitgeberübersicht
             echo $twig->render('edit-employer.html.twig', $templateVars);
         } else if ($internalBtn == "btn_delete_employer") {
             deleteEmployer($pdo, $_GET['id']);
+            logInFile("Arbeitgeber gelöscht: User ID " . ($templateVars['current_user_id'] ?? 'unknown user') . " - Employer ID " . ($_GET['id'] ?? 'unknown id'));
             $templateVars['employers'] = getEmployers($pdo); // Funktion zum Laden der Arbeitgeberübersicht
             echo $twig->render('edit-employer.html.twig', $templateVars);   
         } else {    
@@ -290,10 +294,12 @@ switch ($page) {
       
         if ($internalBtn == "btn_update_portal"){
             updatePortal($pdo);
+            logInFile("Jobportal aktualisiert: User ID " . ($templateVars['current_user_id'] ?? 'unknown user') . " - Portal ID " . ($_GET['id'] ?? 'unknown id'));
             $templateVars['jobportale'] = getJobportale($pdo); // Funktion zum Laden der Arbeitgeberübersicht
             echo $twig->render('edit-job.html.twig', $templateVars);
         } else if ($internalBtn == "btn_delete_portal") {
             deletePortal($pdo, $_GET['id']);
+            logInFile("Jobportal gelöscht: User ID " . ($templateVars['current_user_id'] ?? 'unknown user') . " - Portal ID " . ($_GET['id'] ?? 'unknown id'));
             $templateVars['jobportale'] = getJobportale($pdo); // Funktion zum Laden der Arbeitgeberübersicht
             echo $twig->render('edit-job.html.twig', $templateVars);
         } else {
@@ -488,4 +494,10 @@ function getBranchen(PDO $pdo): array {
     $branchen = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
 
     return array_column($branchen, 'Branche');
+}
+
+function logInFile($message) {
+    $logFile = __DIR__ . '/log/app.log';
+    $timestamp = date('Y-m-d H:i:s');
+    file_put_contents($logFile, "[$timestamp] $message\n", FILE_APPEND);
 }
