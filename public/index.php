@@ -127,15 +127,34 @@ function getAllApplications(PDO $pdo): array {
     ");
 
     $stmt->execute();
+    return $stmt->fetchAll(PDO::FETCH_ASSOC); 
+}
+
+// === [9] alle Ankündigungen laden ==========================
+
+function getAllAnnouncements(PDO $pdo): array {
+    $stmt = $pdo->prepare("
+        SELECT
+            ankey,
+            content,
+            created_at
+        FROM announcement
+        ORDER BY created_at DESC
+    ");
+
+    $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
-// === [9] Template-Daten zusammenstellen ===================
+
+
+// === [10] Template-Daten zusammenstellen ===================
 $user_data  = $userid ? getUserData($userid, $pdo) : [];
 $user_recht = $user_data['Rechte_alg'] ?? 0;
 $all_applications = getAllApplications($pdo);
 $application_employers = getEmployers($pdo);
 $messages   = getChatMessages($pdo);
+$announcements = getAllAnnouncements($pdo);
 //$page       = $_GET['page'] ?? 'home';
 $cookieOk   = ($_COOKIE['cookieConsent'] ?? '') === 'accepted';
 $showModal  = $cookieOk ? ($_GET['show_modal'] ?? '') : '';
@@ -149,7 +168,7 @@ $templateVars = [
     'employers'       => $application_employers,
     'messages'        => $messages,
     'current_user_id' => $userid,
-    'announcements'   => [],          // falls Du Ankündigungen laden willst
+    'announcements'   => $announcements,          // falls Du Ankündigungen laden willst
     'show_modal'      => $showModal,
     'internal_btn'    => $internalBtn,
     'id'              => $_GET['id'] ?? null,
@@ -157,13 +176,13 @@ $templateVars = [
     // 'base_path' brauchen wir hier **nicht** mehr, weil wir es als Global registriert haben
 ];
 
-// === [10] Routing (Page-Parameter) ===========================
+// === [11] Routing (Page-Parameter) ===========================
 $templateVars['branchen'] = getBranchen($pdo); // Branchen aus der DB holen
 $templateVars['employers'] = getEmployers($pdo); // Funktion zum Laden der Arbeitgeberübersicht
 $templateVars['jobportale'] = getJobportale($pdo); // Funktion zum Laden der Jobportaleübersicht
    
 
-// === [11] Routing (Page-Parameter) ===========================
+// === [12] Routing (Page-Parameter) ===========================
 switch ($page) {
     case 'home':
         echo $twig->render('home.html.twig', $templateVars);

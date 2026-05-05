@@ -125,6 +125,7 @@
   }
   .announcement-item {
     margin-bottom: 15px;
+    font-weight: bold;
   }
   .announcement-item p {
     margin: 0;

@@ -16,10 +16,18 @@
 {% if user_data.Rechte_alg == 6 %}
 
 <div class="container mt-5">
-    <form method="POST" action="{{ base_path }}/group_mail.php">
-        <input type="text" name="mail_content" placeholder="Inhalt">
-        <input type="submit" name="mail_send" value="Senden">    
-    </form>
+  <form method="POST" action="{{ base_path }}/group_mail.php">
+
+    <div class="mb-2">
+      <textarea name="mail_content"
+                class="form-control"
+                placeholder="Inhalt der Ankündigung"
+                required></textarea>
+    </div>
+
+    <button type="submit" name="mail_send" class="btn btn-primary">Senden</button>
+
+  </form>
 </div>
 
 {% else %}
