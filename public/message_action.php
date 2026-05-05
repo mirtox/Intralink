@@ -1,5 +1,6 @@
 <?php
 session_start();                                             // Session starten
+
 require_once __DIR__ . '/../src/config/db.php';             // DB-Konfiguration laden
 $pdo    = getDBConnection();                                 // PDO-Instanz
 $userId = $_SESSION['userid'] ?? null;                       // eingeloggter User
@@ -9,6 +10,7 @@ header('Content-Type: application/json; charset=utf-8');     // JSON-Response
 // --- 1) Prüfen, ob User eingeloggt ist ----------------------
 if (!$userId) {
     http_response_code(401);
+    
     echo json_encode(['success'=> false, 'message'=> 'Bitte zuerst einloggen.']);
     exit;
 }
@@ -16,12 +18,14 @@ if (!$userId) {
 
 
 // --- 2) Request-Daten einlesen ------------------------------
-$input     = json_decode(file_get_contents('php://input'), true) ?: $_POST;
+$input = $_POST;
 $action    = $input['action']    ?? null;
 $messageId = (int)($input['messageId'] ?? 0);
+$content   = $_POST['content'] ?? null;
 
 if (!$action || $messageId <= 0) {
     http_response_code(400);
+    
     echo json_encode(['success'=> false, 'message'=> 'Ungültige Anfrage.']);
     exit;
 }
@@ -58,6 +62,7 @@ switch ($action) {
     $likeCount = (int)$countStmt->fetchColumn();
 
     // 3.5) Response zurückgeben
+    
     echo json_encode(['success'=> true, 'likeCount'=> $likeCount]);
     exit;
 
@@ -67,6 +72,7 @@ switch ($action) {
 
     if ($newContent === '') {
       http_response_code(422);
+      
       echo json_encode(['success'=> false, 'message'=> 'Text darf nicht leer sein.']);
       exit;
     }
@@ -76,24 +82,47 @@ switch ($action) {
       "UPDATE message SET content = ? WHERE mekey = ? AND userid = ?"
     );
     $update->execute([$newContent, $messageId, $userId]);
-
+    
     echo json_encode(['success'=> true, 'content'=> $newContent]);
     exit;
 
   // --- Nachricht löschen ------------------------------------
   case 'delete':
-    // Löschen nur, wenn Nachricht dem User gehört
-    $del = $pdo->prepare(
-      "DELETE FROM message WHERE mekey = ? AND userid = ?"
-    );
-    $del->execute([$messageId, $userId]);
 
-    echo json_encode(['success'=> true]);
+    $stmt = $pdo->prepare("SELECT userid FROM message WHERE mekey = ?");
+    $stmt->execute([$messageId]);
+    $message = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if (!$message) {
+        
+        echo json_encode(['success' => false, 'message' => 'Nicht gefunden']);
+        exit;
+    }
+
+    $stmt = $pdo->prepare("SELECT Rechte_alg FROM users WHERE ukey = ?");
+    $stmt->execute([$userId]);
+    $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    $isAdmin = $user && $user['Rechte_alg'] == 6;
+    $isOwner = $message['userid'] == $userId;
+
+    if (!$isOwner && !$isAdmin) {
+        
+        echo json_encode(['success' => false, 'message' => 'Keine Berechtigung']);
+        exit;
+    }
+
+    $del = $pdo->prepare("DELETE FROM message WHERE mekey = ?");
+    $del->execute([$messageId]);
+
+    
+    echo json_encode(['success' => true]);
     exit;
 
   // --- unbekannte Aktion ------------------------------------
   default:
     http_response_code(400);
+    
     echo json_encode(['success'=> false, 'message'=> 'Aktion nicht erlaubt.']);
     exit;
 }

@@ -23,6 +23,15 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $stmt->execute([$messageId]);
     $message = $stmt->fetch(PDO::FETCH_ASSOC);
 
+    
+
+    // Rechte abrufen
+    $stmt = $pdo->prepare("SELECT Rechte_alg FROM users WHERE ukey = ?");
+    $stmt->execute([$_SESSION['userid']]);
+    $user = $stmt->fetch();
+
+    $isAdmin = $user['Rechte_alg'] == 6;
+
     // Prüfen, ob die Nachricht existiert
     if (!$message) {
         echo json_encode(["success" => false, "message" => "Nachricht nicht gefunden."]);
@@ -30,8 +39,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         exit;
     }
 
+    $isOwner = $message['userid'] == $_SESSION['userid'];
+
     // Prüfen, ob der eingeloggte Benutzer der Eigentümer ist
-    if ($message['userid'] != $_SESSION['userid']) {
+    if (!$isOwner && !$isAdmin) {
         echo json_encode(["success" => false, "message" => "Du darfst diese Nachricht nicht löschen."]);
         error_log("Keine Berechtigung zum Löschen: User-ID stimmt nicht.");
         exit;
