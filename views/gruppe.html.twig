@@ -16,16 +16,25 @@
 {% if user_data.Rechte_alg == 6 %}
 
 <div class="container mt-5">
+
+  {% if success %}
+        <div class="alert alert-success">Ankündigung erstellt</div>
+    {% endif %}
+
+    {% if error == 'empty' %}
+        <div class="alert alert-danger">Leerer Inhalt</div>
+    {% endif %}
+
   <form method="POST" action="{{ base_path }}/group_mail.php">
 
     <div class="mb-2">
-      <textarea name="mail_content"
+      <textarea name="announcement_content"
                 class="form-control"
                 placeholder="Inhalt der Ankündigung"
                 required></textarea>
     </div>
 
-    <button type="submit" name="mail_send" class="btn btn-primary">Senden</button>
+    <button type="submit" name="announcement_send" class="btn btn-primary">Senden</button>
 
   </form>
 </div>

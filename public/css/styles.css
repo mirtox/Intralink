@@ -82,6 +82,7 @@
     padding: 15px;
     border-radius: 8px;
     box-shadow: 0 2px 5px var(--shadow);
+    height: calc(100vh - 90px);
   }
   .sidebar-right {
     flex: 0 0 25%;
@@ -90,6 +91,7 @@
     border-radius: 8px;
     box-shadow: 0 2px 5px var(--shadow);
     overflow-y: auto;
+    height: calc(100vh - 90px);
   }
   .profile-card {
     text-align: center;
@@ -126,6 +128,7 @@
   .announcement-item {
     margin-bottom: 15px;
     font-weight: bold;
+    overflow-wrap: break-word;
   }
   .announcement-item p {
     margin: 0;
