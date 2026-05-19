@@ -334,7 +334,7 @@ switch ($page) {
 }
 
 function getEmployers(PDO $pdo): array {
-    $stmt = $pdo->prepare("SELECT * FROM employers");
+    $stmt = $pdo->prepare("SELECT * FROM employers WHERE sichtbarkeit = 1");
     $stmt->execute();
     $employers = $stmt->fetchAll(PDO::FETCH_ASSOC) ?? [];
     //var_dump($employers );
