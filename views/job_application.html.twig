@@ -12,63 +12,62 @@
     : [ user_jobs ] 
 %}
 	<form method="get" action="?page=bewerbungen">
-		<div
-			class="application-messages">
-				<div class="container">
-					<input type="text" id="filterBtn" placeholder="Suchen"/>
-					<table class="table table-striped table-hover" id="bewerbungenTable">
-						<thead>
-							<tr>
-								<th onclick="sortTable(0)">Status ⬍</th>
-								<th onclick="sortTable(1)">Arbeitgeber ⬍</th>
-								<th onclick="sortTable(2)">Bewerbt am ⬍</th>
-								<th onclick="sortTable(3)">Geantwortet ⬍</th>
-								<th onclick="sortTable(4)">User ⬍</th>
-							</tr>
-						</thead>
-						<tbody>
-                        {% set viewer_rights = jobs[0].Recht ?? 'NONE' %}
-                        {% set viewer_id = current_user_id %}
-                            {% set filtered_jobs = jobs | filter(job => 
+		<div class="application-messages">
+			<div class="container">
+				<input type="text" id="filterBtn" placeholder="Suchen"/>
+				<table class="table table-striped table-hover" id="bewerbungenTable">
+					<thead>
+						<tr>
+							<th style="font-size:14px" onclick="sortTable(0)">Status ⬍</th>
+							<th style="font-size:14px" onclick="sortTable(1)">Arbeitgeber ⬍</th>
+							<th style="font-size:14px" onclick="sortTable(2)">Bewerbt am ⬍</th>
+							<th style="font-size:14px" onclick="sortTable(3)">Geantwortet ⬍</th>
+							<th style="font-size:14px" onclick="sortTable(4)">User ⬍</th>
+						</tr>
+					</thead>
+					<tbody>
+						{% set viewer_rights = jobs[0].Recht ?? 'NONE' %}
+						{% set viewer_id = current_user_id %}
+						{% set filtered_jobs = jobs | filter(job => 
                                 viewer_rights == 'ALL' or job.user_id == viewer_id
                             ) %}
-							{% for bewerbungen in filtered_jobs %}
-								<tr>
-									{% if bewerbungen.Angenommen == 1 %}
+						{% for bewerbungen in filtered_jobs %}
+							<tr>
+								{% if bewerbungen.Angenommen == 1 %}
 									<td>
 										Angenommen
 									</td>
-									{% elseif bewerbungen.Angenommen == 0 and bewerbungen.Abgelehnt == 1 %}
+								{% elseif bewerbungen.Angenommen == 0 and bewerbungen.Abgelehnt == 1 %}
 									<td>
 										Offen
 									</td>
-									{% elseif bewerbungen.Angenommen == 0 and bewerbungen.Abgelehnt == 2 %}
+								{% elseif bewerbungen.Angenommen == 0 and bewerbungen.Abgelehnt == 2 %}
 									<td>
 										Abgelehnt
 									</td>
-									{% elseif bewerbungen.Angenommen == 0 and bewerbungen.Abgelehnt == 3 %}
+								{% elseif bewerbungen.Angenommen == 0 and bewerbungen.Abgelehnt == 3 %}
 									<td>
 										Keine Antwort
 									</td>
-									{% endif %}
-									<td>{{ bewerbungen.firma }}</td>
-									<td data-sort="{{ bewerbungen.ApplicationDate|date('YmdHis') }}">{{ bewerbungen.ApplicationDate }}</td>
-									<td data-sort="{{ bewerbungen.ResponseDate|date('YmdHis') }}">{{ bewerbungen.ResponseDate }}</td>
-									<td>{{ bewerbungen.username }}</td>
-								</tr>
-							{% endfor %}
-						</tbody>
-					</table>
-				</div>
+								{% endif %}
+								<td>{{ bewerbungen.firma }}</td>
+								<td data-sort="{{ bewerbungen.ApplicationDate|date('YmdHis') }}">{{ bewerbungen.ApplicationDate }}</td>
+								<td data-sort="{{ bewerbungen.ResponseDate|date('YmdHis') }}">{{ bewerbungen.ResponseDate }}</td>
+								<td>{{ bewerbungen.username }}</td>
+							</tr>
+						{% endfor %}
+					</tbody>
+				</table>
+			</div>
 		</div>
+		<button type="button" id="pdf-btn" style="width:30%; margin-left:auto; margin-right:auto;">Als PDF downloaden</button>
 	</form>
-    <button id="pdf-btn" style="width:30%; margin-left:auto; margin-right:auto;">Als PDF downloaden</button>
 
 {% endblock %}
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+ <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+ <script>
 document.addEventListener("DOMContentLoaded", () => {
     const filterInput = document.querySelector("#filterBtn");
     const tableRows = document.querySelectorAll("#bewerbungenTable tbody tr");

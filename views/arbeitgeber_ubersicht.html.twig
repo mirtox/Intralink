@@ -1,25 +1,130 @@
 {# Seitentitel setzen #}
 {% block title %}
-  <title>Arbeitgeber – Intralink Chat Olten</title>
+	<title>Arbeitgeber – Intralink Chat Olten</title>
 {% endblock %}
 
 {# Seiteninhalt #}
 {% block content %}
 
-<form method="get" action="?page=bewerbungen">
-  <div class="application-messages">
-        <p>Folgende Arbeitgeber sind schon im System:</p>
-        <ul>
-          {% for firma in employers %}
-              {% if firma.sichtbarkeit == 1 or (firma.sichtbarkeit == 0 and firma.user_id == current_user_id) or user_recht == 6 %}
-              <a href="{{ base_path }}/index.php?page=bewerbungen&internal_btn=btn_employer&id={{ firma.id }}"><li>{{firma.id}} {{ firma.firma }} {{ firma.ort }}, {{ firma.website }}</li></a>
-              {% endif %}
-          {% endfor %}
-        </ul>
-      </div>
-   
-</form>
+	<form method="get" action="?page=bewerbungen">
+		<div class="application-messages">
+			<p>Folgende Arbeitgeber sind schon im System:</p>
+			<ul>
+				{% for firma in employers %}
+					{% if firma.sichtbarkeit == 1 or (firma.sichtbarkeit == 0 and firma.user_id == current_user_id) or user_recht == 6 %}
+						<a href="{{ base_path }}/index.php?page=bewerbungen&internal_btn=btn_employer&id={{ firma.id }}">
+							<li>{{firma.id}}
+								{{ firma.firma }}
+								{{ firma.ort }},
+								{{ firma.website }}</li>
+						</a>
+					{% endif %}
+				{% endfor %}
+			</ul>
+		</div>
+	</form>
+<div class="application-messages">
+		<p>Arbeitgeber nach Ort suchen</p>
+        <label for="area">Ort:</label>
+		<input type="text" id="area" name="area" />
+        <label for="branch">Branche:</label>
+        <input type="text" id="branch" name="branch" />
+		<button type="button" class="btn btn-primary mt-3" id="searchBtn">Arbeitgeber suchen</button>
 
+        <p style="margin-top:10px">Warnung: Die API die hier aufgerufen wird verlangt die Branchen Bezeichnung in Englisch!</p>
+        <h4 style="margin-top:10px">Suchresultate:</h4>
+        <ul id="companyList"></ul>
+</div>
 {% endblock %}
 
-  
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  console.log("loaded");
+  const apiRequestBtn = document.querySelector("#searchBtn");
+
+  apiRequestBtn.addEventListener("click", async () => { 
+    const url = 'https://overpass-api.de/api/interpreter';
+    
+    const area = document.querySelector("#area").value;
+    const branch = document.querySelector("#branch").value;
+    
+    if (!area || !branch) {
+        alert("Please enter both an area and a branch.");
+        return;
+    }
+      
+    const overpassQuery = 
+        '[out:json][timeout:25];\n' +
+        'area["name"="' + area + '"] -> .searchArea;\n' +
+        '(\n' +
+        '  node["office"~"' + branch + '",i](area.searchArea);\n' +
+        '  way["office"~"' + branch + '",i](area.searchArea);\n' +
+        '  node["craft"~"' + branch + '",i](area.searchArea);\n' +
+        '  way["craft"~"' + branch + '",i](area.searchArea);\n' +
+        '  node["industrial"~"' + branch + '",i](area.searchArea);\n' +
+        '  way["industrial"~"' + branch + '",i](area.searchArea);\n' +
+        '  node["amenity"~"' + branch + '",i](area.searchArea);\n' +
+        '  way["amenity"~"' + branch + '",i](area.searchArea);\n' +
+        ');\n' +
+        'out center;';
+
+    try {
+        const response = await fetch(url, {
+            method: 'POST',
+            body: 'data=' + encodeURIComponent(overpassQuery),
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded'
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const data = await response.json();
+        
+        const companies = data.elements.map(element => {
+            return {
+                name: element.tags.name || 'Unnamed Company',
+                website: element.tags.website || 'N/A',
+                lat: element.lat || (element.center ? element.center.lat : null),
+                lon: element.lon || (element.center ? element.center.lon : null)
+            };
+        });
+
+        renderCompanyList(companies);
+
+    } catch (error) {
+        document.querySelector("#companyList").innerHTML = "<li>API-Request Error</li>";
+    }
+  });
+});
+
+function renderCompanyList(companies) {
+    const listContainer = document.querySelector("#companyList");
+    
+    listContainer.innerHTML = "";
+
+    if (companies.length === 0) {
+        listContainer.innerHTML = "<li>Keine Unternehmen gefunden die den Suchkriterien entsprechen.</li>";
+        return;
+    }
+
+    companies.forEach(company => {
+        const listItem = document.createElement("li");
+        listItem.style.marginBottom = "15px";
+
+        const websiteLink = company.website !== 'N/A' 
+            ? `<br><a href="${company.website}" target="_blank">Website</a>` 
+            : '';
+
+        listItem.innerHTML = `
+            <strong>${company.name}</strong>
+            ${websiteLink}
+            ${coordinates}
+        `;
+
+        listContainer.appendChild(listItem);
+    });
+}
+</script>
