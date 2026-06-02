@@ -65,9 +65,25 @@ if (!empty($newStudy)) {
     $params[] = $newStudy;
 }
 
+$updateFields = [];
+$params = [];
+
 if (!empty($newRegion)) {
-    $updateFields[] = "Region = ?";
-    $params[] = $newRegion;
+
+    $stmtRegion = $pdo->prepare("SELECT id FROM Region WHERE LOWER(Region) = LOWER(?)");
+    $stmtRegion->execute([$newRegion]);
+    $region = $stmtRegion->fetch(PDO::FETCH_ASSOC);
+
+    if ($region) {
+        $regionId = $region['id'];
+    } else {
+        $insertRegion = $pdo->prepare("INSERT INTO Region (Region) VALUES (?)");
+        $insertRegion->execute([$newRegion]);
+        $regionId = $pdo->lastInsertId();
+    }
+
+    $updateFields[] = "Region_id = ?";
+    $params[] = (int)$regionId;   
 }
 
 if (!empty($newAdress)) {

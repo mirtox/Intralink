@@ -69,7 +69,8 @@ $pdo = getDBConnection();
 // === [6] Benutzerdaten (falls eingeloggt) ===================
 function getUserData($userid, PDO $pdo): array {
     if (!$userid) return [];
-    $stmt = $pdo->prepare("SELECT users.*, ProgrammierSprachen.Sprachen AS Sprachen_name FROM users LEFT JOIN ProgrammierSprachen ON users.ProgSprache = ProgrammierSprachen.id WHERE users.ukey = ?");
+    $stmt = $pdo->prepare("SELECT users.*, ProgrammierSprachen.Sprachen AS Sprachen_name, Region.Region AS Region_name, class.classname AS class_name FROM users LEFT JOIN ProgrammierSprachen ON users.ProgSprache = ProgrammierSprachen.id LEFT JOIN Region ON users.Region_id = Region.id LEFT JOIN class 
+            ON users.classid = class.clkey WHERE users.ukey = ?");
     $stmt->execute([$userid]);
     return $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
 }
